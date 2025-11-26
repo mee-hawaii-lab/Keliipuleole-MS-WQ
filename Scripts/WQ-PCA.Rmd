@@ -1,0 +1,46 @@
+---
+title: "MS-WQ-PCA"
+output: html_document
+date: "2025-11-26"
+---
+
+```{r setup, include=FALSE}
+#this sends all outputs to the GitHub output folder (donʻt forget to push)
+knitr::opts_chunk$set(echo = TRUE,
+                      message = FALSE,
+                      warning = FALSE,
+                      fig.path = "../Outputs/")
+#this makes all outputs as a png with a 10 width, 7 height (donʻt forget to change figure settings)
+knitr::opts_chunk$set(dev = "png", 
+                      fig.path = "../Outputs/",
+                      fig.width = 10,
+                      fig.height = 7)
+
+```
+
+```{r}
+library(ggplot2)
+library(tidyverse)
+```
+
+```{r}
+library('devtools')
+library(ggbiplot)
+```
+
+```{r}
+file.path(path.expand('~'),"Desktop")
+```
+
+```{r}
+opae28<-read.csv(file="/Users/kekuiapoiula/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_012822.csv")
+```
+
+```{r}
+opae28.pca<-prcomp(opae28[,c(6,7,10,11,12,13,14,15,16,17)], center = TRUE,scale. = TRUE)
+summary(opae28.pca)
+```
+
+```{r}
+ggbiplot(opae28.pca, ellipse=T, groups=opae28$Site)
+```
