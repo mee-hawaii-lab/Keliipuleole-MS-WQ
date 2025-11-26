@@ -33,14 +33,13 @@ file.path(path.expand('~'),"Desktop")
 ```
 
 ```{r}
-opae28<-read.csv(file="/Users/kekuiapoiula/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_012822.csv")
+MAK0512<-read.csv(file="/Users/kekuiapoiula/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_05122022.csv")
 ```
 
 ```{r}
-opae28.pca<-prcomp(opae28[,c(6,7,10,11,12,13,14,15,16,17)], center = TRUE,scale. = TRUE)
-summary(opae28.pca)
+MAK0512.prin<-princomp(MAK0512[,c(8,9,12,13,14,15,16,17,18,19)], cor = TRUE, scores = TRUE)
 ```
 
 ```{r}
-ggbiplot(opae28.pca, ellipse=T, groups=opae28$Site)
+ggbiplot::ggbiplot(MAK0512.prin, obs.scale = 1, groups=MAK0512$Site2, var.scale = 1, ellipse = T, ellipse.fill = F, circle = F) + theme_classic(base_size = 20) + scale_color_manual(values = c("blue","forestgreen", "firebrick2"),name = "Region",breaks = c("North", "Mid", "South"))
 ```
