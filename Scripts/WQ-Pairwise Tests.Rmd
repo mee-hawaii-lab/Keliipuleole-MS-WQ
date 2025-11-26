@@ -1,0 +1,71 @@
+---
+title: "MS-WQ-Pairwise"
+output: html_document
+date: "2025-11-26"
+---
+
+```{r}
+MAK0512<-read.csv(file="/Users/kekuiapoiula/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_05122022.csv")
+
+MAK0512$Site2<-as.factor(MAK0512$Site2) # convert the column from a character to factor for analysis so I can see the levels for Site column
+```
+
+```{r}
+library(dunn.test)
+library(FSA)
+```
+
+```{r}
+kruskal.test(Temp ~ Site2, data = MAK0512)
+dunnTest(MAK0512$Temp, MAK0512$Site2, method="bonferroni")
+```
+
+```{r}
+kruskal.test(DO ~ Site2, data = MAK0512)
+dunnTest(MAK0512$DO, MAK0512$Site2, method="bonferroni")
+```
+
+```{r}
+kruskal.test(Salinity ~ Site2, data = MAK0512)
+dunnTest(MAK0512$Salinity, MAK0512$Site2, method="bonferroni")
+```
+
+```{r}
+kruskal.test(pH ~ Site2, data = MAK0512)
+dunnTest(MAK0512$pH, MAK0512$Site2, method="bonferroni")
+```
+
+```{r}
+kruskal.test(PO4 ~ Site2, data = MAK0512)
+dunnTest(MAK0512$PO4, MAK0512$Site2, method="bonferroni")
+```
+
+```{r}
+kruskal.test(Si ~ Site2, data = MAK0512)
+dunnTest(MAK0512$Si, MAK0512$Site2, method="bonferroni")
+```
+
+```{r}
+kruskal.test(NO3_NO2 ~ Site2, data = MAK0512)
+dunnTest(MAK0512$NO3_NO2, MAK0512$Site2, method="bonferroni")
+```
+
+```{r}
+kruskal.test(NH3_NH4 ~ Site2, data = MAK0512)
+dunnTest(MAK0512$NH3_NH4, MAK0512$Site2, method="bonferroni")
+```
+
+```{r}
+kruskal.test(TDP ~ Site2, data = MAK0512)
+dunnTest(MAK0512$TDP, MAK0512$Site2, method="bonferroni")
+```
+
+```{r}
+kruskal.test(TDN ~ Site2, data = MAK0512)
+dunnTest(MAK0512$TDN, MAK0512$Site2, method="bonferroni")
+```
+
+```{r}
+kruskal.test(opae_bin ~ Site2, data = MAK0512)
+dunnTest(MAK0512$opae_bin, MAK0512$Site2, method="bonferroni")
+```
