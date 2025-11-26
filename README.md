@@ -2,50 +2,50 @@
 Makalawena Water Quality Data Repository for Public Use
 
 ### **"Folders"**
-><ins>"Files"</ins>
+>"**<ins>Files</ins>**"
 >>*"file descriptions"*
 
 ### **Public Data**
->MAKdata_05122022.csv
+>**<ins>MAKdata_05122022.csv</ins>**
 >>*data sheet used for PCA and pairwise tests*
 >
->MAKmid_02102022.csv
+>**<ins>MAKmid_02102022.csv</ins>**
 >>*data sheet used for correlation plots*
 >
->MAKnorth_02032022.csv
+>**<ins>MAKnorth_02032022.csv</ins>**
 >>*data sheet used for correlation plots*
 >
->MAKsouth_20032022.csv
+>**<ins>MAKsouth_20032022.csv</ins>**
 >>*data sheet used for correlation plots*
 
 ### **Outputs**
->North.png
+>**<ins>North.png</ins>**
 >>*North region correlation plot*
 >
->Mid.png
+>**<ins>Mid.png</ins>**
 >>*Mid region correlation plot*
 >
->South.png
+>**<ins>South.png</ins>**
 >>*South region correlation plot*
 >
->PCA.png
+>**<ins>PCA.png</ins>**
 >>*PCA with all physicochemical parameters*
 
 ### **Scripts**
->WQ-Corrplots.html
+>**<ins>WQ-Corrplots.html</ins>**
 >>*html of correlation plot script*
 >
->WQ-Corrplots.Rmd
+>**<ins>WQ-Corrplots.Rmd</ins>**
 >>*correlation plot script*
 >
->WQ-PCA.html
+>**<ins>WQ-PCA.html</ins>**
 >>*html of PCA script*
 >
->WQ-PCAs.Rmd
+>**<ins>WQ-PCAs.Rmd</ins>**
 >>*PCA script*
 >
->WQ-Pairwise Tests.Rmd
+>**<ins>WQ-Pairwise Tests.Rmd</ins>**
 >>*Pairwise Tests script*
 >
->WQ-Pairwise Tests.html
+>**<ins>WQ-Pairwise Tests.html</ins>**
 >>*html of Pairwise Tests script*
