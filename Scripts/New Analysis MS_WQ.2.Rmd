@@ -1,0 +1,1541 @@
+---
+title: "New Analysis MSWQ"
+output:
+  html_document: default
+  word_document: default
+  pdf_document: default
+date: "2026-05-19"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(ggplot2)
+library(tidyverse)
+library(dplyr)
+```
+
+```{r}
+library('devtools')
+library(ggbiplot)
+```
+
+```{r}
+file.path(path.expand('~'),"Desktop")
+```
+
+```{r}
+opaebins<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_02032022.csv")
+```
+
+```{r}
+opaebins %>%
+  mutate(Sample_ID = fct_reorder(Sample_ID, GEO)) %>%
+  ggplot(aes(x = Sample_ID, y = opae_count, fill = Period)) +
+  geom_col(position = "dodge") +
+  labs(
+    x = "Site", 
+    y = "Estimated ʻŌpaeʻula Abundance", 
+    title = "Abundance across Sites by Sample Period"
+  ) + scale_x_discrete(guide = guide_axis(angle = 45)) + theme_classic(base_size = 15) + scale_fill_manual(name="Period", values=c("slategray2", "slategray3", "khaki2", "khaki3"))
+```
+
+```{r}
+counts_period_aov <- aov(opae_count ~ Period,
+  data = opaebins
+)
+
+summary(counts_period_aov)
+```
+
+```{r}
+TukeyHSD(counts_period_aov)
+```
+
+```{r}
+opaebins %>%
+  mutate(Sample_ID = fct_reorder(Sample_ID, GEO)) %>%
+  ggplot(aes(x = Sample_ID, y = opae_count, fill = Site)) +
+  geom_col(position = "dodge") +
+  labs(
+    x = "Site", 
+    y = "ʻŌpaeʻula Estimated Abundance", 
+    title = "Abundance across Sites by Region"
+  ) + scale_x_discrete(guide = guide_axis(angle = 45)) + theme_classic(base_size = 15) + scale_fill_manual(values = c("#0072B2","#E69F00","#009E73"),name = "Region",breaks = c("North", "Mid", "South"))
+```
+
+```{r}
+counts_pond_aov <- aov(opae_count ~ Sample_ID,
+  data = opaebins
+)
+
+summary(counts_pond_aov)
+```
+
+```{r}
+TukeyHSD(counts_pond_aov)
+```
+
+```{r}
+counts_region_aov <- aov(opae_count ~ Site,
+  data = opaebins
+)
+
+summary(counts_region_aov)
+```
+
+```{r}
+TukeyHSD(counts_region_aov)
+```
+
+```{r}
+opaebins %>%
+  mutate(Sample_ID = fct_reorder(Sample_ID, GEO)) %>%
+  ggplot(aes(x = Sample_ID, y = opae_count, fill = Season)) +
+  geom_col(position = "dodge") +
+  labs(
+    x = "Site", 
+    y = "ʻŌpaeʻula Estimated Abundance", 
+    title = "Abundance across Sites by Season"
+  ) + scale_x_discrete(guide = guide_axis(angle = 45)) + theme_classic(base_size = 15) + scale_fill_manual(name="Season", values=c("khaki2","slategray2"))
+```
+
+```{r}
+counts_season_aov <- aov(opae_count ~ Season,
+  data = opaebins
+)
+
+summary(counts_season_aov)
+```
+
+```{r}
+TukeyHSD(counts_season_aov)
+```
+
+```{r}
+library(RColorBrewer)
+library(corrplot)
+```
+
+```{r}
+Mpalette<-brewer.pal(11,"PRGn")
+```
+
+```{r}
+MAKdry<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/MAKdry_02032022.csv")
+drymatrix<-cor(MAKdry[c(9,10,13,14,15,16,17,18,19,20,21)], use="pairwise.complete")
+```
+
+```{r}
+MAKwet<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/MAKwet_02032022.csv")
+wetmatrix<-cor(MAKwet[c(9,10,13,14,15,16,17,18,19,20,21)], use="pairwise.complete")
+```
+
+```{r}
+
+p.dry = cor.mtest(drymatrix, conf.level = 0.99)
+cor_dry<-corrplot(drymatrix, p.mat = p.dry$p, sig.level = c(0.001, 0.01, 0.05), pch.cex = 1, insig = "label_sig", pch.col = "white", method = "color", type = "upper", col = Mpalette, diag = F, tl.col = "black")#, title = "Dry Season")
+
+p.wet = cor.mtest(wetmatrix, conf.level = 0.95)
+cor_wet<-corrplot(wetmatrix, p.mat = p.wet$p, sig.level = c(0.001, 0.01, 0.05), pch.cex = 1, insig = "label_sig", pch.col = "white", method = "color", type = "upper", col = Mpalette, diag = F, tl.col = "black")#, title = "Wet Season")
+
+```
+
+```{r}
+#run normalization test
+numeric_data <- opaebins %>% select(where(is.numeric))
+boxplot(numeric_data)
+hist(opaebins$Temp)
+hist(opaebins$DO)
+hist(opaebins$Salinity)
+hist(opaebins$pH)
+hist(opaebins$Si)
+hist(opaebins$PO4)
+hist(opaebins$NO3_NO2)
+hist(opaebins$NH3_NH4)
+hist(opaebins$TDP)
+hist(opaebins$TDN)
+```
+
+```{r}
+#normalize data for pca
+opae <- opaebins %>%
+  mutate(across(where(is.numeric), log1p))
+```
+
+```{r}
+opae.pca<-prcomp(opae[,c(9,10,13,14,15,16,17,18,19,20)], center = TRUE,scale. = TRUE)
+summary(opae.pca)
+opaeWQ.pca<-prcomp(opae[,c(9,10,13,14)], center = TRUE,scale. = TRUE)
+summary(opaeWQ.pca)
+opaeNUTs.pca<-prcomp(opae[,c(15,16,17,18,19,20)], center = TRUE,scale. = TRUE)
+summary(opaeNUTs.pca)
+```
+
+```{r}
+ggbiplot(opae.pca, groups=opae$Sample_ID)
+ggbiplot(opaeWQ.pca, groups=opae$Sample_ID)
+ggbiplot(opaeNUTs.pca, groups=opae$Sample_ID)
+```
+
+```{r}
+ggbiplot(opae.pca, ellipse=T, groups=opae$Season) + theme_classic()
+ggbiplot(opaeWQ.pca, ellipse=T, groups=opae$Season)
+ggbiplot(opaeNUTs.pca, ellipse=T, groups=opae$Season)
+``` 
+
+```{r}
+opae.prin <- princomp(opae[,c(9,10,13,14,15,16,17,18,19,20)], cor = TRUE, score = TRUE)
+```
+
+```{r}
+ggbiplot::ggbiplot(opae.prin, obs.scale = 1, groups=opae$Site, var.scale = 1, ellipse = T, ellipse.fill = F, circle = F) + theme_classic(base_size = 20) + scale_color_manual(values = c("#0072B2","#E69F00","#009E73"),name = "Region",breaks = c("North", "Mid", "South"))
+```
+
+```{r}
+ggbiplot(opae.pca, ellipse=T, groups=opae$Site) + theme_classic()
+ggbiplot(opaeWQ.pca, ellipse=T, groups=opae$Site)
+ggbiplot(opaeNUTs.pca, ellipse=T, groups=opae$Site)
+```
+
+```{r}
+ggbiplot(opae.pca, ellipse=T, groups=opae$Site2)
+ggbiplot(opaeWQ.pca, ellipse=T, groups=opae$Site2)
+ggbiplot(opaeNUTs.pca, ellipse=T, groups=opae$Site2)
+```
+
+```{r}
+ysi_model <- glm(opae_bin ~ Temp + Salinity + DO + pH, data = opae, family = "quasipoisson")
+ysi_model
+
+summary(ysi_model)
+```
+
+```{r}
+nuts_model <- glm(opae_bin ~ Si + PO4 + NO3_NO2 + NH3_NH4 + TDP + TDN, data = opae, family = "quasipoisson")
+nuts_model
+
+summary(nuts_model)
+```
+
+# NMDSs
+#with arrows
+```{r}
+library(vegan)
+# making nmds
+# Original data used to create the PCA
+nmds.data <- opaebins[,c(9,11,13,14,15,16,17,18)]
+
+# Run NMDS
+all.nmds <- metaMDS(
+  nmds.data,
+  distance = "bray",
+  k = 2,
+  trymax = 100,
+  autotransform = TRUE
+)
+
+# Set Order
+opaebins$Site <- factor(
+  opaebins$Site,
+  levels = c("North", "Mid", "South")
+)
+
+# Site scores
+site_scores <- as.data.frame(scores(all.nmds, display = "sites"))
+site_scores$Site <- opaebins$Site
+
+# Fit environmental variables
+env_fit <- envfit(
+  all.nmds,
+  nmds.data,
+  permutations = 999
+)
+
+# Get arrow coordinates
+arrow_scores <- as.data.frame(scores(env_fit, display = "vectors"))
+arrow_scores$Variable <- rownames(arrow_scores)
+
+# Scale arrows so they fit nicely on the plot
+arrow_multiplier <- 0.25
+
+arrow_scores$NMDS1 <- arrow_scores$NMDS1 * arrow_multiplier
+arrow_scores$NMDS2 <- arrow_scores$NMDS2 * arrow_multiplier
+
+# Plot
+ggplot(site_scores, aes(
+  x = NMDS1,
+  y = NMDS2,
+  fill = Site,
+  color = Site
+)) +
+  # Ellipses
+  stat_ellipse(
+    aes(group = Site),
+    geom = "polygon",
+    alpha = 0.2
+  ) +
+  
+  # Sites
+  geom_point(size = 3) +
+  
+  # Environmental arrows
+  geom_segment(
+    data = arrow_scores,
+    aes(
+      x = 0,
+      y = 0,
+      xend = NMDS1,
+      yend = NMDS2
+    ),
+    inherit.aes = FALSE,
+    arrow = arrow(length = unit(0.25, "cm")),
+    color = "black"
+  ) +
+  # Environmental variable labels
+  geom_text(
+    data = arrow_scores,
+    aes(
+      x = NMDS1,
+      y = NMDS2,
+      label = Variable,
+      hjust = ifelse(NMDS1 < 0, 1.1, -0.1)
+    ),
+    inherit.aes = FALSE,
+    color = "black",
+    size = 4
+  ) +
+  
+  scale_fill_manual(
+    values = c(
+      "North" = "#0072B2",
+      "Mid" = "#E69F00",
+      "South" = "#009E73"
+    ),
+    name = "Region"
+  ) +
+  
+  scale_color_manual(
+    values = c(
+      "North" = "#0072B2",
+      "Mid" = "#E69F00",
+      "South" = "#009E73"
+    ),
+    name = "Region"
+  ) +
+  
+  theme_classic(base_size = 15)
+
+all.nmds$stress
+```
+
+```{r}
+# Select water-quality variables
+water_vars <- c(
+  "Temp", "DO", "Salinity", "pH",
+  "Si", "PO4", "NO3_NO2", "NH3_NH4"
+)
+
+# Keep complete observations and calculate site-level means
+site_data <- opaebins %>%
+  dplyr::select(Sample_ID, Site, all_of(water_vars)) %>%
+  filter(!is.na(Sample_ID), !is.na(Site)) %>%
+  filter(if_all(all_of(water_vars), ~ is.finite(.x))) %>%
+  group_by(Sample_ID, Site) %>%
+  summarise(
+    across(all_of(water_vars), mean),
+    .groups = "drop"
+  )
+
+# Check that each site belongs to only one aquifer
+site_data %>%
+  count(Sample_ID) %>%
+  filter(n > 1)
+
+# Standardize water-quality variables
+water_scaled <- scale(site_data[, water_vars])
+
+# Calculate Euclidean distance
+water_dist <- dist(water_scaled, method = "euclidean")
+
+# Run PERMANOVA
+set.seed(123)
+
+water_permanova <- adonis2(
+  water_dist ~ Site,
+  data = site_data,
+  permutations = 999
+)
+
+print(water_permanova)
+```
+
+```{r}
+# All pairwise aquifer comparisons
+sites <- levels(factor(site_data$Site))
+pairs <- combn(sites, 2, simplify = FALSE)
+
+set.seed(123)
+
+pairwise_results <- lapply(pairs, function(pair) {
+
+  keep <- site_data$Site %in% pair
+
+  pair_data <- droplevels(
+    data.frame(Site = site_data$Site[keep])
+  )
+
+  pair_dist <- as.dist(
+    as.matrix(water_dist)[keep, keep]
+  )
+
+  result <- adonis2(
+    pair_dist ~ Site,
+    data = pair_data,
+    permutations = 999
+  )
+
+  data.frame(
+    Group1 = pair[1],
+    Group2 = pair[2],
+    F = result$F[1],
+    R2 = result$R2[1],
+    p_value = result$`Pr(>F)`[1]
+  )
+})
+
+pairwise_results <- bind_rows(pairwise_results) %>%
+  mutate(
+    p_adjusted = p.adjust(p_value, method = "BH")
+  )
+
+print(pairwise_results)
+```
+
+```{r}
+# Test homogeneity of multivariate dispersion among aquifers
+water_dispersion <- betadisper(
+  water_dist,
+  group = site_data$Site
+)
+
+# Test whether dispersion differs among aquifers
+set.seed(123)
+
+water_dispersion_test <- permutest(
+  water_dispersion,
+  permutations = 999
+)
+
+# Print results
+print(water_dispersion_test)
+```
+
+```{r}
+# making nmds
+# Original data used to create the PCA
+nmds.data <- opaebins[,c(9,11,13,14,15,16,17,18)]
+
+# Run NMDS
+all.nmds <- metaMDS(
+  nmds.data,
+  distance = "bray",
+  k = 2,
+  trymax = 100,
+  autotransform = TRUE
+)
+
+# Set Order
+opaebins$Season <- factor(
+  opaebins$Season,
+  levels = c("Wet", "Dry")
+)
+
+# Site scores
+site_scores <- as.data.frame(scores(all.nmds, display = "sites"))
+site_scores$Season <- opaebins$Season
+
+# Fit environmental variables
+env_fit <- envfit(
+  all.nmds,
+  nmds.data,
+  permutations = 999
+)
+
+# Get arrow coordinates
+arrow_scores <- as.data.frame(scores(env_fit, display = "vectors"))
+arrow_scores$Variable <- rownames(arrow_scores)
+
+# Scale arrows so they fit nicely on the plot
+arrow_multiplier <- 0.25
+
+arrow_scores$NMDS1 <- arrow_scores$NMDS1 * arrow_multiplier
+arrow_scores$NMDS2 <- arrow_scores$NMDS2 * arrow_multiplier
+
+# Plot
+ggplot(site_scores, aes(
+  x = NMDS1,
+  y = NMDS2,
+  fill = Season,
+  color = Season
+)) +
+  # Ellipses
+  stat_ellipse(
+    aes(group = Season),
+    geom = "polygon",
+    alpha = 0.2
+  ) +
+  
+  # Sites
+  geom_point(size = 3) +
+  
+  # Environmental arrows
+  geom_segment(
+    data = arrow_scores,
+    aes(
+      x = 0,
+      y = 0,
+      xend = NMDS1,
+      yend = NMDS2
+    ),
+    inherit.aes = FALSE,
+    arrow = arrow(length = unit(0.25, "cm")),
+    color = "black"
+  ) +
+  # Environmental variable labels
+  geom_text(
+    data = arrow_scores,
+    aes(
+      x = NMDS1,
+      y = NMDS2,
+      label = Variable,
+      hjust = ifelse(NMDS1 < 0, 1.1, -0.1)
+    ),
+    inherit.aes = FALSE,
+    color = "black",
+    size = 4
+  ) +
+  
+  scale_fill_manual(
+    values = c(
+      "Dry" = "khaki2",
+      "Wet" = "slategray2"
+    ),
+    name = "Season"
+  ) +
+  
+  scale_color_manual(
+    values = c(
+      "Dry" = "khaki2",
+      "Wet" = "slategray2"
+    ),
+    name = "Season"
+  ) +
+  
+  theme_classic(base_size = 15)
+
+all.nmds$stress
+```
+
+```{r}
+# Select water-quality variables
+water_vars <- c(
+  "Temp", "DO", "Salinity", "pH",
+  "Si", "PO4", "NO3_NO2", "NH3_NH4"
+)
+
+# Keep complete observations and calculate site-level means
+site_data <- opaebins %>%
+  dplyr::select(Sample_ID, Season, all_of(water_vars)) %>%
+  filter(!is.na(Sample_ID), !is.na(Season)) %>%
+  filter(if_all(all_of(water_vars), ~ is.finite(.x))) %>%
+  group_by(Sample_ID, Season) %>%
+  summarise(
+    across(all_of(water_vars), mean),
+    .groups = "drop"
+  )
+
+# Check that each site belongs to only one aquifer
+site_data %>%
+  count(Sample_ID) %>%
+  filter(n > 1)
+
+# Standardize water-quality variables
+water_scaled <- scale(site_data[, water_vars])
+
+# Calculate Euclidean distance
+water_dist <- dist(water_scaled, method = "euclidean")
+
+# Run PERMANOVA
+set.seed(123)
+
+water_permanova <- adonis2(
+  water_dist ~ Season,
+  data = site_data,
+  permutations = 999
+)
+
+print(water_permanova)
+```
+
+```{r}
+# All pairwise aquifer comparisons
+sites <- levels(factor(site_data$Season))
+pairs <- combn(sites, 2, simplify = FALSE)
+
+set.seed(123)
+
+pairwise_results <- lapply(pairs, function(pair) {
+
+  keep <- site_data$Season %in% pair
+
+  pair_data <- droplevels(
+    data.frame(Season = site_data$Season[keep])
+  )
+
+  pair_dist <- as.dist(
+    as.matrix(water_dist)[keep, keep]
+  )
+
+  result <- adonis2(
+    pair_dist ~ Season,
+    data = pair_data,
+    permutations = 999
+  )
+
+  data.frame(
+    Group1 = pair[1],
+    Group2 = pair[2],
+    F = result$F[1],
+    R2 = result$R2[1],
+    p_value = result$`Pr(>F)`[1]
+  )
+})
+
+pairwise_results <- bind_rows(pairwise_results) %>%
+  mutate(
+    p_adjusted = p.adjust(p_value, method = "BH")
+  )
+
+print(pairwise_results)
+```
+# Models for WQ and abundance
+```{r}
+#install.packages("glmmTMB")
+library(glmmTMB)
+library(broom.mixed)
+#install.packages("purrr")
+library(purrr)
+m_temp <- glmmTMB(opae_count ~ Temp + (1|Sample_ID), family = nbinom2, data = opaebins)
+summary(m_temp)
+m_do <- glmmTMB(opae_count ~ DO + (1|Sample_ID), family = nbinom2, data = opaebins)
+summary(m_do)
+m_sal <- glmmTMB(opae_count ~ Salinity + (1|Sample_ID), family = nbinom2, data = opaebins)
+summary(m_sal)
+m_ph <- glmmTMB(opae_count ~ pH + (1|Sample_ID), family = nbinom2, data = opaebins)
+summary(m_ph)
+#m_si <- glmmTMB(opae_count ~ Si + (1|Sample_ID), family = nbinom2, data = opaebins)
+#summary(m_si)
+m_po <- glmmTMB(opae_count ~ PO4 + (1|Sample_ID), family = nbinom2, data = opaebins)
+summary(m_po)
+m_no <- glmmTMB(opae_count ~ NO3_NO2 + (1|Sample_ID), family = nbinom2, data = opaebins)
+summary(m_no)
+m_NH4 <- glmmTMB(opae_count ~ NH3_NH4 + (1|Sample_ID), family = nbinom2, data = opaebins)
+summary(m_NH4)
+```
+
+```{r}
+library(MASS)
+
+m_Si <- glm.nb(
+  opae_count ~ Si,
+  data = opaebins
+)
+
+summary(m_Si)
+```
+
+```{r}
+#Region
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(ggeffects)
+
+# Store models in a named list
+models <- list(
+  Temp = m_temp,
+  DO = m_do,
+  Salinity = m_sal,
+  pH = m_ph,
+  Si = m_Si,
+  PO4 = m_po,
+  NO3_NO2 = m_no,
+  NH3_NH4 = m_NH4
+)
+
+# Create prediction data for each model
+predictions <- lapply(names(models), function(param) {
+
+  pred <- ggeffects::ggpredict(
+    models[[param]],
+    terms = param
+  )
+
+  pred$Parameter <- param
+
+  as.data.frame(pred)
+})
+
+predictions <- dplyr::bind_rows(predictions)
+
+# Reshape observed data to long format
+observed <- opaebins %>%
+  dplyr::select(
+    opae_count, Temp, DO, Salinity, pH,
+    Si, PO4, NO3_NO2, NH3_NH4
+  ) %>%
+  tidyr::pivot_longer(
+    cols = c(
+      Temp, DO, Salinity, pH,
+      Si, PO4, NO3_NO2, NH3_NH4
+    ),
+    names_to = "Parameter",
+    values_to = "Value"
+  )
+
+# Readable facet labels
+parameter_labels <- c(
+  Temp = "Temperature (ºC)",
+  DO = "Dissolved Oxygen (%)",
+  Salinity = "Salinity (ppt)",
+  pH = "pH",
+  Si = "Silicate",
+  PO4 = "Phosphate",
+  NO3_NO2 = "Nitrate/Nitrite",
+  NH3_NH4 = "Ammonia/Ammonium"
+)
+
+observed$Parameter <- factor(
+  observed$Parameter,
+  levels = names(parameter_labels),
+  labels = unname(parameter_labels)
+)
+
+predictions$Parameter <- factor(
+  predictions$Parameter,
+  levels = names(parameter_labels),
+  labels = unname(parameter_labels)
+)
+
+# Plot observed counts and GLMM predictions
+ggplot() +
+  geom_point(
+    data = observed,
+    aes(x = Value, y = opae_count),
+    alpha = 0.5
+  ) +
+  geom_ribbon(
+    data = predictions,
+    aes(x = x, ymin = conf.low, ymax = conf.high),
+    alpha = 0.2
+  ) +
+  geom_line(
+    data = predictions,
+    aes(x = x, y = predicted),
+    linewidth = 1
+  ) +
+  facet_wrap(
+    ~Parameter,
+    scales = "free",
+    ncol = 2
+  ) +
+  labs(
+    x = "Water Quality Parameter",
+    y = "ʻŌpaeʻula Count"
+  ) +
+  theme_classic(base_size = 15)
+```
+
+```{r}
+#Region
+library(glmmTMB)
+library(MASS)
+library(dplyr)
+library(tibble)
+
+models <- list(
+  Temp = m_temp,
+  DO = m_do,
+  Salinity = m_sal,
+  pH = m_ph,
+  Si = m_Si,
+  PO4 = m_po,
+  NO3_NO2 = m_no,
+  NH3_NH4 = m_NH4
+)
+
+p_values <- lapply(names(models), function(param) {
+
+  model <- models[[param]]
+
+  # Extract coefficients based on model class
+  if (inherits(model, "glmmTMB")) {
+
+    coefs <- summary(model)$coefficients$cond
+
+  } else if (inherits(model, "negbin")) {
+
+    coefs <- summary(model)$coefficients
+
+  } else {
+
+    warning("Unrecognized model type for ", param)
+
+    return(tibble(
+      Parameter = param,
+      Estimate = NA_real_,
+      Std_Error = NA_real_,
+      z_value = NA_real_,
+      p_value = NA_real_
+    ))
+  }
+
+  # Handle missing predictor coefficients
+  if (!param %in% rownames(coefs)) {
+    warning("Predictor coefficient not found for ", param)
+
+    return(tibble(
+      Parameter = param,
+      Estimate = NA_real_,
+      Std_Error = NA_real_,
+      z_value = NA_real_,
+      p_value = NA_real_
+    ))
+  }
+
+  tibble(
+    Parameter = param,
+    Estimate = unname(coefs[param, "Estimate"]),
+    Std_Error = unname(coefs[param, "Std. Error"]),
+    z_value = unname(coefs[param, "z value"]),
+    p_value = unname(coefs[param, "Pr(>|z|)"])
+  )
+
+}) %>%
+  bind_rows() %>%
+  mutate(
+    p_adjusted = p.adjust(p_value, method = "BH"),
+    p_label = case_when(
+      is.na(p_value) ~ "italic(p) == NA",
+      p_value < 0.001 ~ "italic(p) < 0.001",
+      TRUE ~ paste0("italic(p) == ", sprintf("%.3f", p_value))
+    ),
+    p_adjusted_label = case_when(
+      is.na(p_adjusted) ~ "italic(p)[adj] == NA",
+      p_adjusted < 0.001 ~ "italic(p)[adj] < 0.001",
+      TRUE ~ paste0(
+        "italic(p)[adj] == ",
+        sprintf("%.3f", p_adjusted)
+      )
+    )
+  )
+
+print(p_values)
+```
+
+```{r}
+#Region
+# Calculate a suitable position for each p-value label
+label_positions <- observed %>%
+  group_by(Parameter) %>%
+  summarise(
+    x = min(Value, na.rm = TRUE),
+    y = max(opae_count, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    Parameter = as.character(Parameter)
+  )
+
+# Match parameter names to the labels used in the plot
+p_values <- p_values %>%
+  mutate(
+    Parameter = recode(
+      Parameter,
+      Temp = "Temperature (ºC)",
+      DO = "Dissolved Oxygen (%)",
+      Salinity = "Salinity (ppt)",
+      pH = "pH",
+      Si = "Silicate",
+      PO4 = "Phosphate",
+      NO3_NO2 = "Nitrate/Nitrite",
+      NH3_NH4 = "Ammonia/Ammonium"
+    )
+  )
+
+label_positions <- p_values %>%
+  mutate(
+    x = -Inf,
+    y = Inf
+  )
+
+# Plot with GLMM predictions and p-values
+ggplot() +
+  geom_point(
+    data = observed,
+    aes(x = Value, y = opae_count),
+    alpha = 0.5
+  ) +
+  geom_ribbon(
+    data = predictions,
+    aes(x = x, ymin = conf.low, ymax = conf.high),
+    alpha = 0.2
+  ) +
+  geom_line(
+    data = predictions,
+    aes(x = x, y = predicted),
+    linewidth = 1
+  ) +
+  geom_text(
+  data = label_positions,
+  aes(
+    x = x,
+    y = y,
+    label = p_label
+  ),
+  parse = TRUE,
+  hjust = -0.1,
+  vjust = 1.5,
+  size = 4,
+  inherit.aes = FALSE
+) +
+  facet_wrap(~ Parameter, scales = "free", ncol = 2) +
+  labs(
+    x = "Water Quality Parameter",
+    y = "Observed / Predicted ʻŌpaeʻula Count"
+  ) +
+  theme_classic(base_size = 15)
+```
+
+```{r}
+#Seasons
+m_temp_s <- glmmTMB(opae_count ~ Temp + (1|Season), family = nbinom2, data = opaebins)
+summary(m_temp_s)
+m_do_s <- glmmTMB(opae_count ~ DO + (1|Season), family = nbinom2, data = opaebins)
+summary(m_do_s)
+m_sal_s <- glmmTMB(opae_count ~ Salinity + (1|Season), family = nbinom2, data = opaebins)
+summary(m_sal_s)
+m_ph_s <- glmmTMB(opae_count ~ pH + (1|Season), family = nbinom2, data = opaebins)
+summary(m_ph_s)
+#m_si_s <- glmmTMB(opae_count ~ Si + (1|Season), family = nbinom2, data = opaebins)
+#summary(m_si_s)
+m_po_s <- glmmTMB(opae_count ~ PO4 + (1|Season), family = nbinom2, data = opaebins)
+summary(m_po_s)
+m_no_s <- glmmTMB(opae_count ~ NO3_NO2 + (1|Season), family = nbinom2, data = opaebins)
+summary(m_no_s)
+m_NH4_s <- glmmTMB(opae_count ~ NH3_NH4 + (1|Season), family = nbinom2, data = opaebins)
+summary(m_NH4_s)
+```
+
+```{r}
+#Seasons
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(ggeffects)
+
+# Store models in a named list
+models <- list(
+  Temp = m_temp_s,
+  DO = m_do_s,
+  Salinity = m_sal_s,
+  pH = m_ph_s,
+  Si = m_Si,
+  PO4 = m_po_s,
+  NO3_NO2 = m_no_s,
+  NH3_NH4 = m_NH4_s
+)
+
+# Create prediction data for each model
+predictions <- lapply(names(models), function(param) {
+
+  pred <- ggeffects::ggpredict(
+    models[[param]],
+    terms = param
+  )
+
+  pred$Parameter <- param
+
+  as.data.frame(pred)
+})
+
+predictions <- dplyr::bind_rows(predictions)
+
+# Reshape observed data to long format
+observed <- opaebins %>%
+  dplyr::select(
+    opae_count, Temp, DO, Salinity, pH,
+    Si, PO4, NO3_NO2, NH3_NH4
+  ) %>%
+  tidyr::pivot_longer(
+    cols = c(
+      Temp, DO, Salinity, pH,
+      Si, PO4, NO3_NO2, NH3_NH4
+    ),
+    names_to = "Parameter",
+    values_to = "Value"
+  )
+
+# Readable facet labels
+parameter_labels <- c(
+  Temp = "Temperature (ºC)",
+  DO = "Dissolved Oxygen (%)",
+  Salinity = "Salinity (ppt)",
+  pH = "pH",
+  Si = "Silicate",
+  PO4 = "Phosphate",
+  NO3_NO2 = "Nitrate/Nitrite",
+  NH3_NH4 = "Ammonia/Ammonium"
+)
+
+observed$Parameter <- factor(
+  observed$Parameter,
+  levels = names(parameter_labels),
+  labels = unname(parameter_labels)
+)
+
+predictions$Parameter <- factor(
+  predictions$Parameter,
+  levels = names(parameter_labels),
+  labels = unname(parameter_labels)
+)
+
+# Plot observed counts and GLMM predictions
+ggplot() +
+  geom_point(
+    data = observed,
+    aes(x = Value, y = opae_count),
+    alpha = 0.5
+  ) +
+  geom_ribbon(
+    data = predictions,
+    aes(x = x, ymin = conf.low, ymax = conf.high),
+    alpha = 0.2
+  ) +
+  geom_line(
+    data = predictions,
+    aes(x = x, y = predicted),
+    linewidth = 1
+  ) +
+  facet_wrap(
+    ~Parameter,
+    scales = "free",
+    ncol = 2
+  ) +
+  labs(
+    x = "Water Quality Parameter",
+    y = "ʻŌpaeʻula Count"
+  ) +
+  theme_classic(base_size = 15)
+```
+
+```{r}
+#Seasons
+
+models <- list(
+  Temp = m_temp_s,
+  DO = m_do_s,
+  Salinity = m_sal_s,
+  pH = m_ph_s,
+  Si = m_Si,
+  PO4 = m_po_s,
+  NO3_NO2 = m_no_s,
+  NH3_NH4 = m_NH4_s
+)
+
+p_values <- lapply(names(models), function(param) {
+
+  model <- models[[param]]
+
+  # Extract coefficients based on model class
+  if (inherits(model, "glmmTMB")) {
+
+    coefs <- summary(model)$coefficients$cond
+
+  } else if (inherits(model, "negbin")) {
+
+    coefs <- summary(model)$coefficients
+
+  } else {
+
+    warning("Unrecognized model type for ", param)
+
+    return(tibble(
+      Parameter = param,
+      Estimate = NA_real_,
+      Std_Error = NA_real_,
+      z_value = NA_real_,
+      p_value = NA_real_
+    ))
+  }
+
+  # Handle missing predictor coefficients
+  if (!param %in% rownames(coefs)) {
+    warning("Predictor coefficient not found for ", param)
+
+    return(tibble(
+      Parameter = param,
+      Estimate = NA_real_,
+      Std_Error = NA_real_,
+      z_value = NA_real_,
+      p_value = NA_real_
+    ))
+  }
+
+  tibble(
+    Parameter = param,
+    Estimate = unname(coefs[param, "Estimate"]),
+    Std_Error = unname(coefs[param, "Std. Error"]),
+    z_value = unname(coefs[param, "z value"]),
+    p_value = unname(coefs[param, "Pr(>|z|)"])
+  )
+
+}) %>%
+  bind_rows() %>%
+  mutate(
+    p_adjusted = p.adjust(p_value, method = "BH"),
+    p_label = case_when(
+      is.na(p_value) ~ "italic(p) == NA",
+      p_value < 0.001 ~ "italic(p) < 0.001",
+      TRUE ~ paste0("italic(p) == ", sprintf("%.3f", p_value))
+    ),
+    p_adjusted_label = case_when(
+      is.na(p_adjusted) ~ "italic(p)[adj] == NA",
+      p_adjusted < 0.001 ~ "italic(p)[adj] < 0.001",
+      TRUE ~ paste0(
+        "italic(p)[adj] == ",
+        sprintf("%.3f", p_adjusted)
+      )
+    )
+  )
+
+print(p_values)
+```
+
+```{r}
+#Seasons
+# Calculate a suitable position for each p-value label
+label_positions <- observed %>%
+  group_by(Parameter) %>%
+  summarise(
+    x = min(Value, na.rm = TRUE),
+    y = max(opae_count, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    Parameter = as.character(Parameter)
+  )
+
+# Match parameter names to the labels used in the plot
+p_values <- p_values %>%
+  mutate(
+    Parameter = recode(
+      Parameter,
+      Temp = "Temperature (ºC)",
+      DO = "Dissolved Oxygen (%)",
+      Salinity = "Salinity (ppt)",
+      pH = "pH",
+      Si = "Silicate",
+      PO4 = "Phosphate",
+      NO3_NO2 = "Nitrate/Nitrite",
+      NH3_NH4 = "Ammonia/Ammonium"
+    )
+  )
+
+label_positions <- p_values %>%
+  mutate(
+    x = -Inf,
+    y = Inf
+  )
+
+# Plot with GLMM predictions and p-values
+ggplot() +
+  geom_point(
+    data = observed,
+    aes(x = Value, y = opae_count),
+    alpha = 0.5
+  ) +
+  geom_ribbon(
+    data = predictions,
+    aes(x = x, ymin = conf.low, ymax = conf.high),
+    alpha = 0.2
+  ) +
+  geom_line(
+    data = predictions,
+    aes(x = x, y = predicted),
+    linewidth = 1
+  ) +
+  geom_text(
+  data = label_positions,
+  aes(
+    x = x,
+    y = y,
+    label = p_label
+  ),
+  parse = TRUE,
+  hjust = -0.1,
+  vjust = 1.5,
+  size = 4,
+  inherit.aes = FALSE
+) +
+  facet_wrap(~ Parameter, scales = "free", ncol = 2) +
+  labs(
+    x = "Water Quality Parameter",
+    y = "Observed / Predicted ʻŌpaeʻula Count"
+  ) +
+  theme_classic(base_size = 15)
+```
+
+# Multi-model for WQ and abundance
+
+```{r}
+library(glmmTMB)
+library(dplyr)
+library(purrr)
+library(broom.mixed)
+
+# Water-quality parameters
+water_vars <- c(
+  "Temp", "DO", "Salinity", "pH", "Si",
+  "PO4", "NO3_NO2", "NH3_NH4"
+)
+
+# Fit one negative binomial GLMM per water-quality parameter
+water_models <- setNames(
+  lapply(water_vars, function(v) {
+
+    model_formula <- as.formula(
+      paste("opae_count ~ scale(", v, ") + (1 | Sample_ID)")
+    )
+
+    glmmTMB(
+      formula = model_formula,
+      data = opaebins,
+      family = nbinom2(link = "log"),
+      na.action = na.omit
+    )
+  }),
+  water_vars
+)
+
+# View results for each model
+summary(water_models$Temp)
+summary(water_models$DO)
+summary(water_models$Salinity)
+summary(water_models$Si)
+summary(water_models$PO4)
+summary(water_models$NO3_NO2)
+summary(water_models$NH3_NH4)
+```
+
+```{r}
+water_results <- imap_dfr(water_models, function(model, param) {
+
+  coefs <- summary(model)$coefficients$cond
+
+  term <- paste0("scale(", param, ")")
+
+  tibble(
+    Parameter = param,
+    Estimate = coefs[term, "Estimate"],
+    SE = coefs[term, "Std. Error"],
+    z_value = coefs[term, "z value"],
+    p_value = coefs[term, "Pr(>|z|)"]
+  )
+}) %>%
+  mutate(
+    p_adjusted = p.adjust(p_value, method = "BH"),
+    Rate_Ratio = exp(Estimate)
+  )
+
+water_results
+```
+
+```{r}
+model_YSI_all <- glmmTMB(
+  opae_count ~
+    scale(Temp) +
+    scale(DO) +
+    scale(Salinity) +
+    scale(pH) +
+    (1 | Predators) + 
+    (1 | Season) +
+    (1 | Site),
+  data = opaebins,
+  family = nbinom2(link = "log"),
+  na.action = na.omit
+)
+
+model_NUTs_all <- glmmTMB(
+  opae_count ~
+    scale(Si) +
+    scale(PO4) +
+    scale(NO3_NO2) +
+    scale(NH3_NH4) +
+    (1 | Predators) + 
+    (1 | Season) + 
+    (1 | Site),
+  data = opaebins,
+  family = nbinom2(link = "log"),
+  na.action = na.omit
+)
+
+model_wq_all <- glmmTMB(
+  opae_count ~
+    scale(Temp) +
+    scale(DO) +
+    scale(Salinity) +
+    scale(pH) +
+    scale(Si) +
+    scale(PO4) +
+    scale(NO3_NO2) +
+    scale(NH3_NH4) +
+    (1 | Predators) + 
+    (1 | Season) + 
+    (1 | Site),
+  data = opaebins,
+  family = nbinom2(link = "log"),
+  na.action = na.omit
+)
+
+summary(model_YSI_all)
+summary(model_NUTs_all)
+summary(model_wq_all)
+```
+
+```{r}
+library(glmmTMB)
+library(dplyr)
+library(ggplot2)
+library(purrr)
+library(tibble)
+
+# Function to extract fixed effects and calculate rate ratios
+extract_effects <- function(model, model_group) {
+
+  coefs <- summary(model)$coefficients$cond
+
+  # Keep fixed effects for continuous predictors, excluding intercept
+  coefs <- coefs[rownames(coefs) != "(Intercept)", , drop = FALSE]
+
+  tibble(
+    Parameter = rownames(coefs),
+    Estimate = coefs[, "Estimate"],
+    SE = coefs[, "Std. Error"],
+    p_value = coefs[, "Pr(>|z|)"],
+    Model = model_group
+  ) %>%
+    mutate(
+      # 95% Wald confidence intervals on log scale, then back-transform
+      IRR = exp(Estimate),
+      Lower_CI = exp(Estimate - 1.96 * SE),
+      Upper_CI = exp(Estimate + 1.96 * SE)
+    )
+}
+
+# Extract effects from both models
+effects_YSI <- extract_effects(model_YSI_all, "Physicochemical")
+effects_NUTS <- extract_effects(model_NUTs_all, "Nutrients")
+
+# Combine results
+effects_all <- bind_rows(effects_YSI, effects_NUTS) %>%
+  mutate(
+    Parameter = recode(
+      Parameter,
+      "scale(Temp)" = "Temperature",
+      "scale(DO)" = "Dissolved Oxygen",
+      "scale(Salinity)" = "Salinity",
+      "scale(pH)" = "pH",
+      "scale(Si)" = "Silicate",
+      "scale(PO4)" = "Phosphate",
+      "scale(NO3_NO2)" = "Nitrate + Nitrite",
+      "scale(NH3_NH4)" = "Ammonia + Ammonium"
+    ),
+    Model = factor(
+      Model,
+      levels = c("Physicochemical", "Nutrients")
+    )
+  )
+
+# Set parameter order within each facet
+effects_all$Parameter <- factor(
+  effects_all$Parameter,
+  levels = c(
+    "Temperature",
+    "Dissolved Oxygen",
+    "Salinity",
+    "pH",
+    "Silicate",
+    "Phosphate",
+    "Nitrate + Nitrite",
+    "Ammonia + Ammonium"
+  )
+)
+
+# Plot
+ggplot(
+  effects_all,
+  aes(x = IRR, y = Parameter)
+) +
+  geom_vline(
+    xintercept = 1,
+    linetype = "dashed",
+    color = "gray50"
+  ) +
+  geom_errorbar(
+    aes(xmin = Lower_CI, xmax = Upper_CI),
+    orientation = "y",
+    width = 0.2,
+    linewidth = 0.8
+  ) +
+  geom_point(
+    size = 3.5,
+    color = "#0072B2"
+  ) +
+  facet_wrap(
+    ~ Model,
+    scales = "free_y"
+  ) +
+  scale_x_log10() +
+  labs(
+    x = "Incidence Rate Ratio (95% CI; log scale)",
+    y = NULL,
+    title = "Associations Between Environmental Conditions and ʻŌpaeʻula Abundance",
+    subtitle = "Negative binomial mixed-effects models",
+    caption = paste(
+      "Points represent estimated rate ratios per one-standard-deviation increase",
+      "in each predictor. Dashed line at IRR = 1 indicates no association."
+    )
+  ) +
+  theme_classic(base_size = 14) +
+  theme(
+    strip.text = element_text(face = "bold", size = 13),
+    axis.text.y = element_text(color = "black"),
+    plot.title = element_text(face = "bold"),
+    panel.spacing = grid::unit(1.5, "lines")
+  )
+```
+
+```{r}
+#if we like this one, I have to repeat code for each parameter, then facet wrap them
+library(ggeffects)
+library(ggplot2)
+library(glmmTMB)
+
+# Extract temperature p-value from the model
+temp_p <- summary(model_YSI_all)$coefficients$cond[
+  "scale(Temp)", "Pr(>|z|)"
+]
+
+# Format p-value for display
+p_label <- if (temp_p < 0.001) {
+  "p < 0.001 ***"
+} else if (temp_p < 0.01) {
+  paste0("p = ", round(temp_p, 3), " **")
+} else if (temp_p < 0.05) {
+  paste0("p = ", round(temp_p, 3), " *")
+} else {
+  paste0("p = ", round(temp_p, 3), " (not significant)")
+}
+
+# Generate predictions for temperature
+pred_temp <- ggpredict(
+  model_YSI_all,
+  terms = "Temp [all]"
+)
+
+# Plot predictions with significance annotation
+plot(pred_temp) +
+  annotate(
+    "text",
+    x = Inf,
+    y = Inf,
+    label = p_label,
+    hjust = 1.1,
+    vjust = 1.5,
+    size = 5
+  ) +
+  labs(
+    x = "Temperature (°C)",
+    y = "Predicted ʻōpaeʻula abundance",
+    title = "Relationship Between Temperature and ʻŌpaeʻula Abundance"
+  ) +
+  theme_classic(base_size = 15)
+```
+
+
+```{r}
+# Check multicollinearity
+performance::check_collinearity(model_wq_all)
+
+# Check residual diagnostics
+#install.packages("DHARMa")
+library(DHARMa)
+
+sim_res <- simulateResiduals(model_wq_all)
+plot(sim_res)
+
+testDispersion(sim_res)
+testZeroInflation(sim_res)
+```
+
+```{r}
+library(dplyr)
+library(corrplot)
+
+water_vars <- c(
+  "Temp", "DO", "Salinity", "pH", "Si",
+  "PO4", "NO3_NO2", "NH3_NH4")
+
+water_cor <- opaebins %>%
+  dplyr::select(all_of(water_vars)) %>%
+  cor(use = "pairwise.complete.obs", method = "spearman")
+
+corrplot(
+  water_cor,
+  method = "color",
+  type = "upper",
+  addCoef.col = "black",
+  tl.col = "black",
+  tl.srt = 45
+)
+```
+
+```{r}
+library(tidyverse)
+library(glmmTMB)
+library(performance)
+library(DHARMa)
+
+wq <- c('Temp', 'DO', 'Salinity', 'pH', 'Si', 'PO4', 'NO3_NO2', 'NH3_NH4')
+opaebins <- opaebins %>%
+mutate(Region = factor(Site, levels = c('North', 'Mid', 'South')),
+Season = factor(Season, levels = c('Dry', 'Wet')),
+Predators = factor(Predators))
+
+pca <- prcomp(log1p(opaebins[wq]), scale. = TRUE)
+summary(pca);
+pca$rotation[, 1:2] # report loadings in a table
+opaebins$PC1 <- pca$x[, 1]; opaebins$PC2 <- pca$x[, 2]
+
+m_final <- glmmTMB(opae_count ~ PC1 + PC2 + Season + Predators + (1 | Sample_ID),
+family = nbinom2, data = opaebins)
+summary(m_final)
+check_collinearity(m_final); check_singularity(m_final)
+plot(simulateResiduals(m_final))
+```
+
+
