@@ -18,19 +18,6 @@ Makalawena Water Quality Data Repository for Public Use
 >**<ins>MAKsouth_20032022.csv</ins>**
 >>*data sheet used for correlation plots*
 
-### **Outputs**
->**<ins>North.png</ins>**
->>*North region correlation plot*
->
->**<ins>Mid.png</ins>**
->>*Mid region correlation plot*
->
->**<ins>South.png</ins>**
->>*South region correlation plot*
->
->**<ins>PCA.png</ins>**
->>*PCA with all physicochemical parameters*
-
 ### **Scripts**
 >**<ins>WQ-Corrplots.html</ins>**
 >>*html of correlation plot script*
