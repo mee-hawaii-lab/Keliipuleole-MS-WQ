@@ -1476,6 +1476,8 @@ corrplot(
 ```
 
 ```{r}
+#looking at abundance differences across WQ parameters with season and predators
+
 wq <- c('Temp', 'DO', 'Salinity', 'pH', 'Si', 'PO4', 'NO3_NO2', 'NH3_NH4')
 opaebins <- opaebins %>%
 mutate(Region = factor(Site, levels = c('North', 'Mid', 'South')),
@@ -1494,4 +1496,14 @@ check_collinearity(m_final); check_singularity(m_final)
 plot(simulateResiduals(m_final))
 ```
 
+```{r}
+#looking at abundance differences across region with season
+m_region <- glmmTMB(opae_count ~ Region + Season + (1 | Sample_ID), family = nbinom2, data = opaebins)
+summary(m_region)
+check_singularity(m_region)
+plot(simulateResiduals(m_region))
 
+emmeans(m_region, pairwise ~ Region, type = "response")
+
+#AIC(m_final, m_region) #why we running this???
+```
