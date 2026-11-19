@@ -12,14 +12,15 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ```{r}
-library(ggplot2)
-library(tidyverse)
-library(dplyr)
-```
-
-```{r}
-library('devtools')
-library(ggbiplot)
+library(tidyverse)      # Data wrangling, plots, factor ordering, and imap_dfr()
+library(RColorBrewer)   # brewer.pal()
+library(corrplot)       # corrplot() and cor.mtest()
+library(ggbiplot)       # PCA biplots
+library(vegan)          # NMDS, envfit(), PERMANOVA, and dispersion tests
+library(glmmTMB)        # Negative binomial mixed models
+library(ggeffects)      # ggpredict()
+library(performance)    # Collinearity and singularity checks
+library(DHARMa)         # Simulated residual diagnostics
 ```
 
 ```{r}
@@ -112,11 +113,6 @@ summary(counts_season_aov)
 
 ```{r}
 TukeyHSD(counts_season_aov)
-```
-
-```{r}
-library(RColorBrewer)
-library(corrplot)
 ```
 
 ```{r}
@@ -223,7 +219,6 @@ summary(nuts_model)
 # NMDSs
 #with arrows
 ```{r}
-library(vegan)
 # making nmds
 # Original data used to create the PCA
 nmds.data <- opaebins[,c(9,11,13,14,15,16,17,18)]
@@ -623,11 +618,6 @@ print(pairwise_results)
 ```
 # Models for WQ and abundance
 ```{r}
-#install.packages("glmmTMB")
-library(glmmTMB)
-library(broom.mixed)
-#install.packages("purrr")
-library(purrr)
 m_temp <- glmmTMB(opae_count ~ Temp + (1|Sample_ID), family = nbinom2, data = opaebins)
 summary(m_temp)
 m_do <- glmmTMB(opae_count ~ DO + (1|Sample_ID), family = nbinom2, data = opaebins)
@@ -647,7 +637,6 @@ summary(m_NH4)
 ```
 
 ```{r}
-library(MASS)
 
 m_Si <- glm.nb(
   opae_count ~ Si,
@@ -659,10 +648,6 @@ summary(m_Si)
 
 ```{r}
 #Region
-library(ggplot2)
-library(dplyr)
-library(tidyr)
-library(ggeffects)
 
 # Store models in a named list
 models <- list(
@@ -761,10 +746,6 @@ ggplot() +
 
 ```{r}
 #Region
-library(glmmTMB)
-library(MASS)
-library(dplyr)
-library(tibble)
 
 models <- list(
   Temp = m_temp,
@@ -942,10 +923,6 @@ summary(m_NH4_s)
 
 ```{r}
 #Seasons
-library(ggplot2)
-library(dplyr)
-library(tidyr)
-library(ggeffects)
 
 # Store models in a named list
 models <- list(
@@ -1202,10 +1179,6 @@ ggplot() +
 # Multi-model for WQ and abundance
 
 ```{r}
-library(glmmTMB)
-library(dplyr)
-library(purrr)
-library(broom.mixed)
 
 # Water-quality parameters
 water_vars <- c(
@@ -1317,11 +1290,6 @@ summary(model_wq_all)
 ```
 
 ```{r}
-library(glmmTMB)
-library(dplyr)
-library(ggplot2)
-library(purrr)
-library(tibble)
 
 # Function to extract fixed effects and calculate rate ratios
 extract_effects <- function(model, model_group) {
@@ -1431,9 +1399,6 @@ ggplot(
 
 ```{r}
 #if we like this one, I have to repeat code for each parameter, then facet wrap them
-library(ggeffects)
-library(ggplot2)
-library(glmmTMB)
 
 # Extract temperature p-value from the model
 temp_p <- summary(model_YSI_all)$coefficients$cond[
@@ -1482,8 +1447,6 @@ plot(pred_temp) +
 performance::check_collinearity(model_wq_all)
 
 # Check residual diagnostics
-#install.packages("DHARMa")
-library(DHARMa)
 
 sim_res <- simulateResiduals(model_wq_all)
 plot(sim_res)
@@ -1493,8 +1456,6 @@ testZeroInflation(sim_res)
 ```
 
 ```{r}
-library(dplyr)
-library(corrplot)
 
 water_vars <- c(
   "Temp", "DO", "Salinity", "pH", "Si",
@@ -1515,11 +1476,6 @@ corrplot(
 ```
 
 ```{r}
-library(tidyverse)
-library(glmmTMB)
-library(performance)
-library(DHARMa)
-
 wq <- c('Temp', 'DO', 'Salinity', 'pH', 'Si', 'PO4', 'NO3_NO2', 'NH3_NH4')
 opaebins <- opaebins %>%
 mutate(Region = factor(Site, levels = c('North', 'Mid', 'South')),

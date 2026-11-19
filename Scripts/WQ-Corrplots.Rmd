@@ -19,11 +19,6 @@ knitr::opts_chunk$set(dev = "png",
 ```
 
 ```{r}
-library(ggplot2)
-library(tidyverse)
-```
-
-```{r}
 library(RColorBrewer)
 library(corrplot)
 ```

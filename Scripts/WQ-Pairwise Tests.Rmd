@@ -11,7 +11,6 @@ MAK0512$Site2<-as.factor(MAK0512$Site2) # convert the column from a character to
 ```
 
 ```{r}
-library(dunn.test)
 library(FSA)
 ```
 
