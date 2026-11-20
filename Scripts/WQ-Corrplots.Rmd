@@ -32,18 +32,18 @@ file.path(path.expand('~'),"Desktop")
 ```
 
 ```{r}
-MAKnorth<-read.csv(file="/Users/kekuiapoiula/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKnorth_02032022.csv")
-Nmatrix<-cor(MAKnorth[c(6,7,10,11,12,13,14,15,16,17,18)], use="pairwise.complete")
+MAKnorth<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKnorth_02032022.csv")
+Nmatrix<-cor(MAKnorth[c(6,7,10,11,12,13,14,15,18)], use="pairwise.complete")
 ```
 
 ```{r}
-MAKmid<-read.csv(file="/Users/kekuiapoiula/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKmid_02102022.csv")
-Mmatrix<-cor(MAKmid[c(6,7,10,11,12,13,14,15,16,17,18)], use="pairwise.complete")
+MAKmid<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKmid_02102022.csv")
+Mmatrix<-cor(MAKmid[c(6,7,10,11,12,13,14,15,18)], use="pairwise.complete")
 ```
 
 ```{r}
-MAKsouth<-read.csv(file="/Users/kekuiapoiula/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKsouth_02032022.csv")
-Smatrix<-cor(MAKsouth[c(6,7,10,11,12,13,14,15,16,17,18)], use="pairwise.complete")
+MAKsouth<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKsouth_02032022.csv")
+Smatrix<-cor(MAKsouth[c(6,7,10,11,12,13,14,15,18)], use="pairwise.complete")
 ```
 
 ```{r}
@@ -58,3 +58,52 @@ p.S = cor.mtest(Smatrix, conf.level = 0.95)
 cor_S<-corrplot(Smatrix, p.mat = p.S$p, sig.level = c(0.001, 0.01, 0.05), pch.cex = 1, insig = "label_sig", pch.col = "white", method = "color", type = "upper", col = Mpalette, diag = F, tl.col = "black")#, title = "South")
 
 ```
+```{r}
+plot_region_correlations <- function() {
+  old_par <- par(mfrow = c(1, 3))
+  on.exit(par(old_par))
+
+  regions <- list(
+    "A. North" = Nmatrix,
+    "B. Mid"   = Mmatrix,
+    "C. South" = Smatrix
+  )
+
+  # Use the same variable order in every panel
+  variables <- colnames(Nmatrix)
+
+  for (region in names(regions)) {
+    region_data <- regions[[region]][, variables, drop = FALSE]
+    correlations <- cor(region_data, use = "pairwise.complete.obs")
+    tests <- cor.mtest(region_data)
+
+    corrplot(
+      correlations,
+      p.mat = tests$p,
+      sig.level = c(0.001, 0.01, 0.05),
+      insig = "label_sig",
+      pch.col = "white",
+      pch.cex = 0.9,
+      method = "color",
+      type = "upper",
+      col = Mpalette,
+      diag = FALSE,
+      tl.col = "black",
+      tl.cex = 0.8,
+      tl.srt = 45,
+      cl.pos = "r",
+      title = region,
+      mar = c(0, 0, 3, 0)
+    )
+  }
+}
+
+plot_region_correlations()
+```
+
+```{r}
+pdf("regional_correlations.pdf", width = 12, height = 4.5)
+plot_region_correlations()
+dev.off()
+```
+
