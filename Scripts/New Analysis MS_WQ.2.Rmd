@@ -162,11 +162,11 @@ opae <- opaebins %>%
 ```
 
 ```{r}
-opae.pca<-prcomp(opae[,c(9,10,13,14,15,16,17,18,19,20)], center = TRUE,scale. = TRUE)
+opae.pca<-prcomp(opae[,c(9,10,13,14,15,16,17,18)], center = TRUE,scale. = TRUE)
 summary(opae.pca)
 opaeWQ.pca<-prcomp(opae[,c(9,10,13,14)], center = TRUE,scale. = TRUE)
 summary(opaeWQ.pca)
-opaeNUTs.pca<-prcomp(opae[,c(15,16,17,18,19,20)], center = TRUE,scale. = TRUE)
+opaeNUTs.pca<-prcomp(opae[,c(15,16,17,18)], center = TRUE,scale. = TRUE)
 summary(opaeNUTs.pca)
 ```
 
@@ -183,7 +183,7 @@ ggbiplot(opaeNUTs.pca, ellipse=T, groups=opae$Season)
 ``` 
 
 ```{r}
-opae.prin <- princomp(opae[,c(9,10,13,14,15,16,17,18,19,20)], cor = TRUE, score = TRUE)
+opae.prin <- princomp(opae[,c(9,10,13,14,15,16,17,18)], cor = TRUE, score = TRUE)
 ```
 
 ```{r}
@@ -1504,6 +1504,4 @@ check_singularity(m_region)
 plot(simulateResiduals(m_region))
 
 emmeans(m_region, pairwise ~ Region, type = "response")
-
-#AIC(m_final, m_region) #why we running this???
 ```
