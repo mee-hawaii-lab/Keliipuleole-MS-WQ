@@ -1,83 +1,67 @@
 ---
 title: "MS-WQ-Corrplots-Public"
-output: html_document
+output:
+  html_document: default
+  word_document: default
+  pdf_document: default
 date: "2025-11-26"
 ---
 
 ```{r setup, include=FALSE}
-#this sends all outputs to the GitHub output folder (donʻt forget to push)
-knitr::opts_chunk$set(echo = TRUE,
-                      message = FALSE,
-                      warning = FALSE,
-                      fig.path = "../Outputs/")
-#this makes all outputs as a png with a 10 width, 7 height (donʻt forget to change figure settings)
-knitr::opts_chunk$set(dev = "png", 
-                      fig.path = "../Outputs/",
-                      fig.width = 10,
-                      fig.height = 7)
-
+knitr::opts_chunk$set(echo = TRUE)
 ```
+
+# Libraries
 
 ```{r}
 library(RColorBrewer)
 library(corrplot)
 ```
 
+# Load in datasets
+
 ```{r}
+MAKnorth<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKnorth_02032022.csv")
+MAKmid<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKmid_02102022.csv")
+MAKsouth<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKsouth_02032022.csv")
+```
+
+# Make correlation plots
+
+```{r}
+#color palette
 Mpalette<-brewer.pal(11,"PRGn")
 ```
 
 ```{r}
-file.path(path.expand('~'),"Desktop")
-```
+vars <- c(6, 7, 10, 11, 12, 13, 14, 15, 18)
 
-```{r}
-MAKnorth<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKnorth_02032022.csv")
-Nmatrix<-cor(MAKnorth[c(6,7,10,11,12,13,14,15,18)], use="pairwise.complete")
-```
+stopifnot(
+  identical(names(MAKnorth)[vars], names(MAKmid)[vars]),
+  identical(names(MAKnorth)[vars], names(MAKsouth)[vars])
+)
 
-```{r}
-MAKmid<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKmid_02102022.csv")
-Mmatrix<-cor(MAKmid[c(6,7,10,11,12,13,14,15,18)], use="pairwise.complete")
-```
+regions <- list(
+  "A. North" = MAKnorth[vars],
+  "B. Mid"   = MAKmid[vars],
+  "C. South" = MAKsouth[vars]
+)
 
-```{r}
-MAKsouth<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKsouth_02032022.csv")
-Smatrix<-cor(MAKsouth[c(6,7,10,11,12,13,14,15,18)], use="pairwise.complete")
-```
-
-```{r}
-
-p.N2 = cor.mtest(Nmatrix, conf.level = 0.99)
-cor_N2<-corrplot(Nmatrix, p.mat = p.N2$p, sig.level = c(0.001, 0.01, 0.05), pch.cex = 1, insig = "label_sig", pch.col = "white", method = "color", type = "upper", col = Mpalette, diag = F, tl.col = "black")#, title = "North")
-
-p.M = cor.mtest(Mmatrix, conf.level = 0.95)
-cor_M<-corrplot(Mmatrix, p.mat = p.M$p, sig.level = c(0.001, 0.01, 0.05), pch.cex = 1, insig = "label_sig", pch.col = "white", method = "color", type = "upper", col = Mpalette, diag = F, tl.col = "black")#, title = "Mid")
-
-p.S = cor.mtest(Smatrix, conf.level = 0.95)
-cor_S<-corrplot(Smatrix, p.mat = p.S$p, sig.level = c(0.001, 0.01, 0.05), pch.cex = 1, insig = "label_sig", pch.col = "white", method = "color", type = "upper", col = Mpalette, diag = F, tl.col = "black")#, title = "South")
-
-```
-```{r}
 plot_region_correlations <- function() {
-  old_par <- par(mfrow = c(1, 3))
+  old_par <- par(no.readonly = TRUE)
   on.exit(par(old_par))
-
-  regions <- list(
-    "A. North" = Nmatrix,
-    "B. Mid"   = Mmatrix,
-    "C. South" = Smatrix
-  )
-
-  # Use the same variable order in every panel
-  variables <- colnames(Nmatrix)
+  par(mfrow = c(1, 3))
 
   for (region in names(regions)) {
-    region_data <- regions[[region]][, variables, drop = FALSE]
-    correlations <- cor(region_data, use = "pairwise.complete.obs")
-    tests <- cor.mtest(region_data)
+    dat <- regions[[region]]
+    correlations <- cor(
+      dat, method = "spearman", use = "pairwise.complete.obs"
+    )
+    tests <- corrplot::cor.mtest(
+      dat, method = "spearman", exact = FALSE
+    )
 
-    corrplot(
+    corrplot::corrplot(
       correlations,
       p.mat = tests$p,
       sig.level = c(0.001, 0.01, 0.05),
@@ -101,9 +85,4 @@ plot_region_correlations <- function() {
 plot_region_correlations()
 ```
 
-```{r}
-pdf("regional_correlations.pdf", width = 12, height = 4.5)
-plot_region_correlations()
-dev.off()
-```
 
