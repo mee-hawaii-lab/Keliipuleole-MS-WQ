@@ -33,7 +33,7 @@ MAKsouth<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS
 Mpalette<-brewer.pal(11,"PRGn")
 ```
 
-```{r}
+```{r regional-correlations, fig.width=12, fig.height=4.5, echo=FALSE}
 vars <- c(6, 7, 10, 11, 12, 13, 14, 15, 18)
 
 stopifnot(

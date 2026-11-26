@@ -5,7 +5,7 @@ date: "2025-11-26"
 ---
 
 ```{r}
-MAK0512<-read.csv(file="/Users/kekuiapoiula/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_05122022.csv")
+MAK0512<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_05122022.csv")
 
 MAK0512$Site2<-as.factor(MAK0512$Site2) # convert the column from a character to factor for analysis so I can see the levels for Site column
 ```
