@@ -16,10 +16,9 @@ library(tidyverse)      # Data wrangling, plots, factor ordering, and imap_dfr()
 library(RColorBrewer)   # brewer.pal()
 library(vegan)          # NMDS, envfit(), PERMANOVA, and dispersion tests
 library(glmmTMB)        # Negative binomial mixed models
-library(ggeffects)      # ggpredict()
 library(performance)    # Collinearity and singularity checks
 library(DHARMa)         # Simulated residual diagnostics
-library(emmeans)        # 
+library(emmeans)        # emmeans()
 ```
 
 ```{r}
