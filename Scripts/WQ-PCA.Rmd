@@ -1,21 +1,14 @@
 ---
 title: "MS-WQ-PCA"
-output: html_document
+output:
+  html_document: default
+  word_document: default
+  pdf_document: default
 date: "2025-11-26"
 ---
 
 ```{r setup, include=FALSE}
-#this sends all outputs to the GitHub output folder (donʻt forget to push)
-knitr::opts_chunk$set(echo = TRUE,
-                      message = FALSE,
-                      warning = FALSE,
-                      fig.path = "../Outputs/")
-#this makes all outputs as a png with a 10 width, 7 height (donʻt forget to change figure settings)
-knitr::opts_chunk$set(dev = "png", 
-                      fig.path = "../Outputs/",
-                      fig.width = 10,
-                      fig.height = 7)
-
+knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ```{r}
@@ -24,17 +17,19 @@ library(ggbiplot)
 ```
 
 ```{r}
-file.path(path.expand('~'),"Desktop")
+opaebins<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_02032022.csv")
 ```
 
 ```{r}
-MAK0512<-read.csv(file="/Users/kekuiapoiula/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_05122022.csv")
+#normalize data for pca
+opae <- opaebins %>%
+  mutate(across(where(is.numeric), log1p))
 ```
 
 ```{r}
-MAK0512.prin<-princomp(MAK0512[,c(8,9,12,13,14,15,16,17,18,19)], cor = TRUE, scores = TRUE)
+opae.prin <- princomp(opae[,c(9,10,13,14,15,16,17,18)], cor = TRUE, score = TRUE)
 ```
 
 ```{r}
-ggbiplot::ggbiplot(MAK0512.prin, obs.scale = 1, groups=MAK0512$Site2, var.scale = 1, ellipse = T, ellipse.fill = F, circle = F) + theme_classic(base_size = 20) + scale_color_manual(values = c("blue","forestgreen", "firebrick2"),name = "Region",breaks = c("North", "Mid", "South"))
+ggbiplot::ggbiplot(opae.prin, obs.scale = 1, groups=opae$Site, var.scale = 1, ellipse = T, ellipse.fill = F, circle = F) + theme_classic(base_size = 20) + scale_color_manual(values = c("#0072B2","#E69F00","#009E73"),name = "Region",breaks = c("North", "Mid", "South"))
 ```
