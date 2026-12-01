@@ -386,8 +386,15 @@ library(DHARMa)         # Simulated residual diagnostics</code></pre>
 <pre class="r"><code>opaebins&lt;-read.csv(file=&quot;/Users/kekuiapoiula/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_02032022.csv&quot;)</code></pre>
 <pre class="r"><code>#abundance by sites and regions
 abund_plot &lt;- opaebins %&gt;%
-mutate(Sample_ID = fct_reorder(Sample_ID, GEO),
-Site = factor(Site, levels = c(&quot;North&quot;, &quot;Mid&quot;, &quot;South&quot;))) %&gt;%
+mutate(
+Sample_ID = fct_recode(Sample_ID, &quot;Moʻo&quot; = &quot;Moo&quot;), # add the ʻokina
+Sample_ID = fct_recode(Sample_ID, &quot;Lukīkī&quot; = &quot;Lukiki&quot;), # add the kahako
+Sample_ID = fct_reorder(Sample_ID, GEO), # north to south
+Period = recode(Period, &quot;Dec 2020&quot; = &quot;Nov 2020&quot;), # correct month
+Period = factor(Period,
+levels = c(&quot;Jul 2020&quot;, &quot;Nov 2020&quot;, &quot;Feb 2021&quot;, &quot;May 2021&quot;)), # chronological
+Site = factor(Site, levels = c(&quot;North&quot;, &quot;Mid&quot;, &quot;South&quot;))
+) %&gt;%
 ggplot(aes(x = Sample_ID, y = opae_count + 1)) +
 geom_point(aes(colour = Site, shape = Period), size = 3,
 position = position_jitter(width = 0.12, height = 0, seed = 1)) +
@@ -398,7 +405,7 @@ name = &quot;Region&quot;) +
 labs(x = &quot;Loko waiʻōpae&quot;, y = &quot;Estimated ʻōpaeʻula abundance (+1, log scale)&quot;,
 shape = &quot;Sampling period&quot;) +
 scale_x_discrete(guide = guide_axis(angle = 45)) +
-  theme_classic(base_size = 15) + theme(plot.margin = margin(10, 20, 10, 30),
+theme_classic(base_size = 15) + theme(plot.margin = margin(10, 20, 10, 30),
         axis.text.y  = element_text(size = 12),
         axis.title.y = element_text(size = 11))
 
