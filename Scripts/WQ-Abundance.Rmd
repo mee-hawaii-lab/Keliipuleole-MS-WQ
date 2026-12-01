@@ -27,7 +27,7 @@ opaebins<-read.csv(file="/Users/kekuiapoiula/Desktop/Keliipuleole-MS-WQ-Public/P
 
 ```{r}
 #abundance by sites and regions
-opaebins %>%
+abund_plot <- opaebins %>%
 mutate(Sample_ID = fct_reorder(Sample_ID, GEO),
 Site = factor(Site, levels = c("North", "Mid", "South"))) %>%
 ggplot(aes(x = Sample_ID, y = opae_count + 1)) +
@@ -44,7 +44,11 @@ scale_x_discrete(guide = guide_axis(angle = 45)) +
         axis.text.y  = element_text(size = 12),
         axis.title.y = element_text(size = 11))
 
-#ggsave("Figure3_abundance_by_period.png", width = 8, height = 5, dpi = 300). #will save at high resolution for publication
+ggplot2::ggsave(
+  "Figure3_abundance_by_period.png",
+  plot = abund_plot,
+  width = 8, height = 5, dpi = 300
+) #will save at high resolution for publication
 
 #stats for abundance by site
 counts_pond_aov <- aov(opae_count ~ Sample_ID,

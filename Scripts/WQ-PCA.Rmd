@@ -32,5 +32,11 @@ opae.prin <- princomp(opae[,c(9,11,13,14,15,16,17,18)], cor = TRUE, score = TRUE
 ```
 
 ```{r}
-ggbiplot::ggbiplot(opae.prin, obs.scale = 1, groups=opae$Site, var.scale = 1, ellipse = T, ellipse.fill = F, circle = F) + theme_classic(base_size = 20) + scale_color_manual(values = c("#0072B2","#E69F00","#009E73"),name = "Region",breaks = c("North", "Mid", "South"))
+pca_plot <- ggbiplot::ggbiplot(opae.prin, obs.scale = 1, groups=opae$Site, var.scale = 1, ellipse = T, ellipse.fill = F, circle = F) + theme_classic(base_size = 20) + scale_color_manual(values = c("#0072B2","#E69F00","#009E73"),name = "Region",breaks = c("North", "Mid", "South"))
+
+ggplot2::ggsave(
+  "Figure4_PCA.png",
+  plot = pca_plot,
+  width = 8, height = 6, dpi = 300
+)
 ```
