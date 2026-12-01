@@ -18,7 +18,7 @@ library(dplyr)
 ```
 
 ```{r}
-opaebins<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_02032022.csv")
+opaebins<-read.csv(file="/Users/kekuiapoiula/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_02032022.csv")
 ```
 
 ```{r}
@@ -28,7 +28,7 @@ opae <- opaebins %>%
 ```
 
 ```{r}
-opae.prin <- princomp(opae[,c(9,10,13,14,15,16,17,18)], cor = TRUE, score = TRUE)
+opae.prin <- princomp(opae[,c(9,11,13,14,15,16,17,18)], cor = TRUE, score = TRUE)
 ```
 
 ```{r}

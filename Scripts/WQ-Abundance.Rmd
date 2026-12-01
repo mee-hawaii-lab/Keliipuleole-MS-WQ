@@ -22,21 +22,29 @@ library(emmeans)        # emmeans()
 ```
 
 ```{r}
-opaebins<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_02032022.csv")
+opaebins<-read.csv(file="/Users/kekuiapoiula/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_02032022.csv")
 ```
 
 ```{r}
 #abundance by sites and regions
 opaebins %>%
-  mutate(Sample_ID = fct_reorder(Sample_ID, GEO)) %>%
-  ggplot(aes(x = Sample_ID, y = opae_count, fill = Site)) +
-  geom_col(position = "dodge") +
-  labs(
-    x = "Site", 
-    y = "ʻŌpaeʻula Estimated Abundance", 
-    title = "Abundance across Sites by Region"
-  ) + scale_x_discrete(guide = guide_axis(angle = 45)) + theme_classic(base_size = 15) + scale_fill_manual(values = c("#0072B2","#E69F00","#009E73"),name = "Region",breaks = c("North", "Mid", "South"))
+mutate(Sample_ID = fct_reorder(Sample_ID, GEO),
+Site = factor(Site, levels = c("North", "Mid", "South"))) %>%
+ggplot(aes(x = Sample_ID, y = opae_count + 1)) +
+geom_point(aes(colour = Site, shape = Period), size = 3,
+position = position_jitter(width = 0.12, height = 0, seed = 1)) +
+stat_summary(fun = mean, geom = "crossbar", width = 0.5, linewidth = 0.3) +
+scale_y_log10() +
+scale_colour_manual(values = c(North = "#0072B2", Mid = "#E69F00", South = "#009E73"),
+name = "Region") +
+labs(x = "Loko waiʻōpae", y = "Estimated ʻōpaeʻula abundance (+1, log scale)",
+shape = "Sampling period") +
+scale_x_discrete(guide = guide_axis(angle = 45)) +
+  theme_classic(base_size = 15) + theme(plot.margin = margin(10, 20, 10, 30),
+        axis.text.y  = element_text(size = 12),
+        axis.title.y = element_text(size = 11))
 
+#ggsave("Figure3_abundance_by_period.png", width = 8, height = 5, dpi = 300). #will save at high resolution for publication
 
 #stats for abundance by site
 counts_pond_aov <- aov(opae_count ~ Sample_ID,
