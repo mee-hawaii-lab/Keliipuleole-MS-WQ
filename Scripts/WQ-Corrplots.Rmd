@@ -22,7 +22,7 @@ library(corrplot)
 
 ```{r}
 MAKnorth<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKnorth_02032022.csv")
-MAKmid<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKmid_02102022.csv")
+MAKmid<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKmid_02032022.csv")
 MAKsouth<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKsouth_02032022.csv")
 ```
 
