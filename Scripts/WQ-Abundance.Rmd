@@ -51,6 +51,8 @@ theme_classic(base_size = 15) + theme(plot.margin = margin(10, 20, 10, 30),
         axis.text.y  = element_text(size = 12),
         axis.title.y = element_text(size = 11))
 
+abund_plot
+
 ggplot2::ggsave(
   "Figure3_abundance_by_period.png",
   plot = abund_plot,
