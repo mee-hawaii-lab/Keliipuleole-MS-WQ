@@ -158,4 +158,31 @@ AIC(m_region, m_region_disp)
 #m_region_disp is lower so use model 3 instead of model 2
 ```
 
+```{r}
+models <- list(
+  Model_1 = m_final,
+  Model_2 = m_region,
+  Model_3 = m_region_disp
+)
+
+diagnostics <- data.frame(
+  Model = names(models),
+
+  Convergence = sapply(models, function(m)
+    m$fit$convergence),
+
+  Positive_Hessian = sapply(models, function(m)
+    m$sdr$pdHess),
+
+  Singular = sapply(models, function(m)
+    performance::check_singularity(m)),
+
+  AIC = sapply(models, AIC),
+
+  row.names = NULL
+)
+
+diagnostics
+```
+
 

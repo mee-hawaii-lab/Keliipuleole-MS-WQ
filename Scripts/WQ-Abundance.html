@@ -727,6 +727,34 @@ summary(m_region_disp)</code></pre>
 ## m_region       6 537.3775
 ## m_region_disp  8 517.4129</code></pre>
 <pre class="r"><code>#m_region_disp is lower so use model 3 instead of model 2</code></pre>
+<pre class="r"><code>models &lt;- list(
+  Model_1 = m_final,
+  Model_2 = m_region,
+  Model_3 = m_region_disp
+)
+
+diagnostics &lt;- data.frame(
+  Model = names(models),
+
+  Convergence = sapply(models, function(m)
+    m$fit$convergence),
+
+  Positive_Hessian = sapply(models, function(m)
+    m$sdr$pdHess),
+
+  Singular = sapply(models, function(m)
+    performance::check_singularity(m)),
+
+  AIC = sapply(models, AIC),
+
+  row.names = NULL
+)
+
+diagnostics</code></pre>
+<pre><code>##     Model Convergence Positive_Hessian Singular      AIC
+## 1 Model_1           0             TRUE     TRUE 537.7298
+## 2 Model_2           0             TRUE     TRUE 537.3775
+## 3 Model_3           0             TRUE    FALSE 517.4129</code></pre>
 </div>
 
 
