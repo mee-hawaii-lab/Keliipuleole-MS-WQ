@@ -112,6 +112,8 @@ Predators = factor(Predators))
 
 #make pca to get PC scales to use in model
 pca <- prcomp(log1p(opaebins[wq]), scale. = TRUE)
+pca$x[, 1] <- -pca$x[, 1]
+pca$rotation[, 1] <- -pca$rotation[, 1]
 summary(pca);
 pca$rotation[, 1:2] # report loadings in a table
 opaebins$PC1 <- pca$x[, 1]; opaebins$PC2 <- pca$x[, 2]
@@ -183,6 +185,27 @@ diagnostics <- data.frame(
 )
 
 diagnostics
+```
+
+```{r}
+testZeroInflation(simulateResiduals(m_final))
+testZeroInflation(simulateResiduals(m_region_disp))
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
 ```
 
 
