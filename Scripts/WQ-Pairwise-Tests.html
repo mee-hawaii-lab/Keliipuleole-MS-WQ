@@ -355,166 +355,155 @@ display: none;
 </div>
 
 
-<pre class="r"><code>MAK0512&lt;-read.csv(file=&quot;/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_05122022.csv&quot;)
+<pre class="r"><code>mak&lt;-read.csv(file=&quot;/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_corrected_abundance.csv&quot;)
 
-MAK0512$Site2&lt;-as.factor(MAK0512$Site2) # convert the column from a character to factor for analysis so I can see the levels for Site column</code></pre>
+mak$Site&lt;-as.factor(mak$Site) # convert the column from a character to factor for analysis so I can see the levels for Site column</code></pre>
 <pre class="r"><code>library(FSA)</code></pre>
 <pre><code>## ## FSA v0.9.6. See citation(&#39;FSA&#39;) if used in publication.
 ## ## Run fishR() for related website and fishR(&#39;IFAR&#39;) for related book.</code></pre>
-<pre class="r"><code>kruskal.test(Temp ~ Site2, data = MAK0512)</code></pre>
+<pre class="r"><code>kruskal.test(Temp ~ Site, data = mak)</code></pre>
 <pre><code>## 
 ##  Kruskal-Wallis rank sum test
 ## 
-## data:  Temp by Site2
-## Kruskal-Wallis chi-squared = 5.7636, df = 2, p-value = 0.05603</code></pre>
-<pre class="r"><code>dunnTest(MAK0512$Temp, MAK0512$Site2, method=&quot;bonferroni&quot;)</code></pre>
-<pre><code>## Warning: Some rows deleted from &#39;x&#39; and &#39;g&#39; because missing data.</code></pre>
+## data:  Temp by Site
+## Kruskal-Wallis chi-squared = 6.1215, df = 2, p-value = 0.04685</code></pre>
+<pre class="r"><code>dunnTest(mak$Temp, mak$Site, method=&quot;bonferroni&quot;)</code></pre>
 <pre><code>## Dunn (1964) Kruskal-Wallis multiple comparison</code></pre>
 <pre><code>##   p-values adjusted with the Bonferroni method.</code></pre>
 <pre><code>##      Comparison           Z    P.unadj      P.adj
-## 1   Mid - North -0.06798898 0.94579441 1.00000000
-## 2   Mid - South  1.83586502 0.06637762 0.19913287
-## 3 North - South  2.17919947 0.02931685 0.08795056</code></pre>
-<pre class="r"><code>kruskal.test(DO ~ Site2, data = MAK0512)</code></pre>
+## 1   Mid - North 0.006181434 0.99506796 1.00000000
+## 2   Mid - South 1.848248623 0.06456638 0.19369915
+## 3 North - South 2.256062343 0.02406673 0.07220018</code></pre>
+<pre class="r"><code>kruskal.test(DO ~ Site, data = mak)</code></pre>
 <pre><code>## 
 ##  Kruskal-Wallis rank sum test
 ## 
-## data:  DO by Site2
-## Kruskal-Wallis chi-squared = 10.381, df = 2, p-value = 0.00557</code></pre>
-<pre class="r"><code>dunnTest(MAK0512$DO, MAK0512$Site2, method=&quot;bonferroni&quot;)</code></pre>
-<pre><code>## Warning: Some rows deleted from &#39;x&#39; and &#39;g&#39; because missing data.</code></pre>
+## data:  DO by Site
+## Kruskal-Wallis chi-squared = 9.2894, df = 2, p-value = 0.009613</code></pre>
+<pre class="r"><code>dunnTest(mak$DO, mak$Site, method=&quot;bonferroni&quot;)</code></pre>
 <pre><code>## Dunn (1964) Kruskal-Wallis multiple comparison</code></pre>
 <pre><code>##   p-values adjusted with the Bonferroni method.</code></pre>
-<pre><code>##      Comparison         Z     P.unadj       P.adj
-## 1   Mid - North  1.536218 0.124484822 0.373454467
-## 2   Mid - South -1.260282 0.207567694 0.622703081
-## 3 North - South -3.219857 0.001282545 0.003847635</code></pre>
-<pre class="r"><code>kruskal.test(Salinity ~ Site2, data = MAK0512)</code></pre>
+<pre><code>##      Comparison          Z     P.unadj      P.adj
+## 1   Mid - North  1.8028602 0.071410170 0.21423051
+## 2   Mid - South -0.6297662 0.528847536 1.00000000
+## 3 North - South -2.9793468 0.002888637 0.00866591</code></pre>
+<pre class="r"><code>kruskal.test(Salinity ~ Site, data = mak)</code></pre>
 <pre><code>## 
 ##  Kruskal-Wallis rank sum test
 ## 
-## data:  Salinity by Site2
-## Kruskal-Wallis chi-squared = 33.27, df = 2, p-value = 5.965e-08</code></pre>
-<pre class="r"><code>dunnTest(MAK0512$Salinity, MAK0512$Site2, method=&quot;bonferroni&quot;)</code></pre>
-<pre><code>## Warning: Some rows deleted from &#39;x&#39; and &#39;g&#39; because missing data.</code></pre>
+## data:  Salinity by Site
+## Kruskal-Wallis chi-squared = 30.699, df = 2, p-value = 2.156e-07</code></pre>
+<pre class="r"><code>dunnTest(mak$Salinity, mak$Site, method=&quot;bonferroni&quot;)</code></pre>
 <pre><code>## Dunn (1964) Kruskal-Wallis multiple comparison</code></pre>
 <pre><code>##   p-values adjusted with the Bonferroni method.</code></pre>
 <pre><code>##      Comparison         Z      P.unadj        P.adj
-## 1   Mid - North -3.032805 2.422918e-03 7.268753e-03
-## 2   Mid - South  1.952070 5.092989e-02 1.527897e-01
-## 3 North - South  5.743403 9.279256e-09 2.783777e-08</code></pre>
-<pre class="r"><code>kruskal.test(pH ~ Site2, data = MAK0512)</code></pre>
+## 1   Mid - North -2.877032 4.014344e-03 1.204303e-02
+## 2   Mid - South  1.611385 1.070958e-01 3.212875e-01
+## 3 North - South  5.497166 3.859429e-08 1.157829e-07</code></pre>
+<pre class="r"><code>kruskal.test(pH ~ Site, data = mak)</code></pre>
 <pre><code>## 
 ##  Kruskal-Wallis rank sum test
 ## 
-## data:  pH by Site2
-## Kruskal-Wallis chi-squared = 6.5552, df = 2, p-value = 0.03772</code></pre>
-<pre class="r"><code>dunnTest(MAK0512$pH, MAK0512$Site2, method=&quot;bonferroni&quot;)</code></pre>
-<pre><code>## Warning: Some rows deleted from &#39;x&#39; and &#39;g&#39; because missing data.</code></pre>
+## data:  pH by Site
+## Kruskal-Wallis chi-squared = 6.3899, df = 2, p-value = 0.04097</code></pre>
+<pre class="r"><code>dunnTest(mak$pH, mak$Site, method=&quot;bonferroni&quot;)</code></pre>
 <pre><code>## Dunn (1964) Kruskal-Wallis multiple comparison</code></pre>
 <pre><code>##   p-values adjusted with the Bonferroni method.</code></pre>
-<pre><code>##      Comparison          Z    P.unadj      P.adj
-## 1   Mid - North  1.5332086 0.12522446 0.37567339
-## 2   Mid - South -0.6504216 0.51541996 1.00000000
-## 3 North - South -2.5185990 0.01178227 0.03534682</code></pre>
-<pre class="r"><code>kruskal.test(PO4 ~ Site2, data = MAK0512)</code></pre>
+<pre><code>##      Comparison           Z    P.unadj      P.adj
+## 1   Mid - North  1.90862736 0.05631018 0.16893054
+## 2   Mid - South  0.03706073 0.97043659 1.00000000
+## 3 North - South -2.29219164 0.02189459 0.06568376</code></pre>
+<pre class="r"><code>kruskal.test(PO4 ~ Site, data = mak)</code></pre>
 <pre><code>## 
 ##  Kruskal-Wallis rank sum test
 ## 
-## data:  PO4 by Site2
-## Kruskal-Wallis chi-squared = 28.735, df = 2, p-value = 5.757e-07</code></pre>
-<pre class="r"><code>dunnTest(MAK0512$PO4, MAK0512$Site2, method=&quot;bonferroni&quot;)</code></pre>
-<pre><code>## Warning: Some rows deleted from &#39;x&#39; and &#39;g&#39; because missing data.</code></pre>
+## data:  PO4 by Site
+## Kruskal-Wallis chi-squared = 30.412, df = 2, p-value = 2.489e-07</code></pre>
+<pre class="r"><code>dunnTest(mak$PO4, mak$Site, method=&quot;bonferroni&quot;)</code></pre>
+<pre><code>## Dunn (1964) Kruskal-Wallis multiple comparison</code></pre>
+<pre><code>##   p-values adjusted with the Bonferroni method.</code></pre>
+<pre><code>##      Comparison         Z      P.unadj        P.adj
+## 1   Mid - North  4.964040 6.904179e-07 2.071254e-06
+## 2   Mid - South  1.518848 1.288008e-01 3.864023e-01
+## 3 North - South -4.219481 2.448654e-05 7.345962e-05</code></pre>
+<pre class="r"><code>kruskal.test(Si ~ Site, data = mak)</code></pre>
+<pre><code>## 
+##  Kruskal-Wallis rank sum test
+## 
+## data:  Si by Site
+## Kruskal-Wallis chi-squared = 27.952, df = 2, p-value = 8.517e-07</code></pre>
+<pre class="r"><code>dunnTest(mak$Si, mak$Site, method=&quot;bonferroni&quot;)</code></pre>
 <pre><code>## Dunn (1964) Kruskal-Wallis multiple comparison</code></pre>
 <pre><code>##   p-values adjusted with the Bonferroni method.</code></pre>
 <pre><code>##      Comparison          Z      P.unadj        P.adj
-## 1   Mid - North  4.6407627 3.471256e-06 1.041377e-05
-## 2   Mid - South  0.7888518 4.301986e-01 1.000000e+00
-## 3 North - South -4.4682874 7.884833e-06 2.365450e-05</code></pre>
-<pre class="r"><code>kruskal.test(Si ~ Site2, data = MAK0512)</code></pre>
+## 1   Mid - North  4.1855042 2.845338e-05 8.536015e-05
+## 2   Mid - South  0.3827452 7.019087e-01 1.000000e+00
+## 3 North - South -4.6574095 3.202131e-06 9.606393e-06</code></pre>
+<pre class="r"><code>kruskal.test(NO3_NO2 ~ Site, data = mak)</code></pre>
 <pre><code>## 
 ##  Kruskal-Wallis rank sum test
 ## 
-## data:  Si by Site2
-## Kruskal-Wallis chi-squared = 29.183, df = 2, p-value = 4.603e-07</code></pre>
-<pre class="r"><code>dunnTest(MAK0512$Si, MAK0512$Site2, method=&quot;bonferroni&quot;)</code></pre>
-<pre><code>## Warning: Some rows deleted from &#39;x&#39; and &#39;g&#39; because missing data.</code></pre>
+## data:  NO3_NO2 by Site
+## Kruskal-Wallis chi-squared = 28.103, df = 2, p-value = 7.898e-07</code></pre>
+<pre class="r"><code>dunnTest(mak$NO3_NO2, mak$Site, method=&quot;bonferroni&quot;)</code></pre>
 <pre><code>## Dunn (1964) Kruskal-Wallis multiple comparison</code></pre>
 <pre><code>##   p-values adjusted with the Bonferroni method.</code></pre>
 <pre><code>##      Comparison           Z      P.unadj        P.adj
-## 1   Mid - North  4.21547879 2.492488e-05 7.477465e-05
-## 2   Mid - South -0.01998355 9.840565e-01 1.000000e+00
-## 3 North - South -4.90153013 9.509306e-07 2.852792e-06</code></pre>
-<pre class="r"><code>kruskal.test(NO3_NO2 ~ Site2, data = MAK0512)</code></pre>
+## 1   Mid - North  4.00030487 6.326093e-05 1.897828e-04
+## 2   Mid - South  0.07407972 9.409470e-01 1.000000e+00
+## 3 North - South -4.80862411 1.519727e-06 4.559180e-06</code></pre>
+<pre class="r"><code>kruskal.test(NH3_NH4 ~ Site, data = mak)</code></pre>
 <pre><code>## 
 ##  Kruskal-Wallis rank sum test
 ## 
-## data:  NO3_NO2 by Site2
-## Kruskal-Wallis chi-squared = 26.158, df = 2, p-value = 2.089e-06</code></pre>
-<pre class="r"><code>dunnTest(MAK0512$NO3_NO2, MAK0512$Site2, method=&quot;bonferroni&quot;)</code></pre>
-<pre><code>## Warning: Some rows deleted from &#39;x&#39; and &#39;g&#39; because missing data.</code></pre>
+## data:  NH3_NH4 by Site
+## Kruskal-Wallis chi-squared = 0.15137, df = 2, p-value = 0.9271</code></pre>
+<pre class="r"><code>dunnTest(mak$NH3_NH4, mak$Site, method=&quot;bonferroni&quot;)</code></pre>
+<pre><code>## Dunn (1964) Kruskal-Wallis multiple comparison</code></pre>
+<pre><code>##   p-values adjusted with the Bonferroni method.</code></pre>
+<pre><code>##      Comparison          Z   P.unadj P.adj
+## 1   Mid - North  0.3890645 0.6972284     1
+## 2   Mid - South  0.2593764 0.7953449     1
+## 3 North - South -0.1588349 0.8737989     1</code></pre>
+<pre class="r"><code>kruskal.test(TDP ~ Site, data = mak)</code></pre>
+<pre><code>## 
+##  Kruskal-Wallis rank sum test
+## 
+## data:  TDP by Site
+## Kruskal-Wallis chi-squared = 28.12, df = 2, p-value = 7.833e-07</code></pre>
+<pre class="r"><code>dunnTest(mak$TDP, mak$Site, method=&quot;bonferroni&quot;)</code></pre>
 <pre><code>## Dunn (1964) Kruskal-Wallis multiple comparison</code></pre>
 <pre><code>##   p-values adjusted with the Bonferroni method.</code></pre>
 <pre><code>##      Comparison          Z      P.unadj        P.adj
-## 1   Mid - North  3.4499261 5.607400e-04 1.682220e-03
-## 2   Mid - South -0.8075705 4.193379e-01 1.000000e+00
-## 3 North - South -4.9166609 8.803285e-07 2.640985e-06</code></pre>
-<pre class="r"><code>kruskal.test(NH3_NH4 ~ Site2, data = MAK0512)</code></pre>
+## 1   Mid - North  4.0496913 5.128523e-05 1.538557e-04
+## 2   Mid - South  0.1481594 8.822169e-01 1.000000e+00
+## 3 North - South -4.7783812 1.767121e-06 5.301364e-06</code></pre>
+<pre class="r"><code>kruskal.test(TDN ~ Site, data = mak)</code></pre>
 <pre><code>## 
 ##  Kruskal-Wallis rank sum test
 ## 
-## data:  NH3_NH4 by Site2
-## Kruskal-Wallis chi-squared = 0.21804, df = 2, p-value = 0.8967</code></pre>
-<pre class="r"><code>dunnTest(MAK0512$NH3_NH4, MAK0512$Site2, method=&quot;bonferroni&quot;)</code></pre>
-<pre><code>## Warning: Some rows deleted from &#39;x&#39; and &#39;g&#39; because missing data.</code></pre>
+## data:  TDN by Site
+## Kruskal-Wallis chi-squared = 28.103, df = 2, p-value = 7.897e-07</code></pre>
+<pre class="r"><code>dunnTest(mak$TDN, mak$Site, method=&quot;bonferroni&quot;)</code></pre>
 <pre><code>## Dunn (1964) Kruskal-Wallis multiple comparison</code></pre>
 <pre><code>##   p-values adjusted with the Bonferroni method.</code></pre>
-<pre><code>##      Comparison         Z   P.unadj P.adj
-## 1   Mid - North 0.3371920 0.7359722     1
-## 2   Mid - South 0.4627002 0.6435793     1
-## 3 North - South 0.1391611 0.8893229     1</code></pre>
-<pre class="r"><code>kruskal.test(TDP ~ Site2, data = MAK0512)</code></pre>
+<pre><code>##      Comparison          Z      P.unadj        P.adj
+## 1   Mid - North  3.9881453 6.659187e-05 1.997756e-04
+## 2   Mid - South  0.0555624 9.556904e-01 1.000000e+00
+## 3 North - South -4.8164108 1.461635e-06 4.384905e-06</code></pre>
+<pre class="r"><code>kruskal.test(opae_count ~ Site, data = mak)</code></pre>
 <pre><code>## 
 ##  Kruskal-Wallis rank sum test
 ## 
-## data:  TDP by Site2
-## Kruskal-Wallis chi-squared = 28.951, df = 2, p-value = 5.168e-07</code></pre>
-<pre class="r"><code>dunnTest(MAK0512$TDP, MAK0512$Site2, method=&quot;bonferroni&quot;)</code></pre>
-<pre><code>## Warning: Some rows deleted from &#39;x&#39; and &#39;g&#39; because missing data.</code></pre>
+## data:  opae_count by Site
+## Kruskal-Wallis chi-squared = 3.7301, df = 2, p-value = 0.1549</code></pre>
+<pre class="r"><code>dunnTest(mak$opae_count, mak$Site, method=&quot;bonferroni&quot;)</code></pre>
 <pre><code>## Dunn (1964) Kruskal-Wallis multiple comparison</code></pre>
 <pre><code>##   p-values adjusted with the Bonferroni method.</code></pre>
-<pre><code>##      Comparison         Z      P.unadj        P.adj
-## 1   Mid - North  4.084594 4.415395e-05 1.324619e-04
-## 2   Mid - South -0.198660 8.425287e-01 1.000000e+00
-## 3 North - South -4.954488 7.252105e-07 2.175632e-06</code></pre>
-<pre class="r"><code>kruskal.test(TDN ~ Site2, data = MAK0512)</code></pre>
-<pre><code>## 
-##  Kruskal-Wallis rank sum test
-## 
-## data:  TDN by Site2
-## Kruskal-Wallis chi-squared = 26.858, df = 2, p-value = 1.472e-06</code></pre>
-<pre class="r"><code>dunnTest(MAK0512$TDN, MAK0512$Site2, method=&quot;bonferroni&quot;)</code></pre>
-<pre><code>## Warning: Some rows deleted from &#39;x&#39; and &#39;g&#39; because missing data.</code></pre>
-<pre><code>## Dunn (1964) Kruskal-Wallis multiple comparison</code></pre>
-<pre><code>##   p-values adjusted with the Bonferroni method.</code></pre>
-<pre><code>##      Comparison         Z      P.unadj        P.adj
-## 1   Mid - North  3.536493 4.054773e-04 1.216432e-03
-## 2   Mid - South -0.763518 4.451545e-01 1.000000e+00
-## 3 North - South -4.966444 6.819183e-07 2.045755e-06</code></pre>
-<pre class="r"><code>kruskal.test(opae_bin ~ Site2, data = MAK0512)</code></pre>
-<pre><code>## 
-##  Kruskal-Wallis rank sum test
-## 
-## data:  opae_bin by Site2
-## Kruskal-Wallis chi-squared = 4.5118, df = 2, p-value = 0.1048</code></pre>
-<pre class="r"><code>dunnTest(MAK0512$opae_bin, MAK0512$Site2, method=&quot;bonferroni&quot;)</code></pre>
-<pre><code>## Warning: Some rows deleted from &#39;x&#39; and &#39;g&#39; because missing data.</code></pre>
-<pre><code>## Dunn (1964) Kruskal-Wallis multiple comparison</code></pre>
-<pre><code>##   p-values adjusted with the Bonferroni method.</code></pre>
-<pre><code>##      Comparison         Z    P.unadj     P.adj
-## 1   Mid - North  2.097526 0.03594706 0.1078412
-## 2   Mid - South  1.567742 0.11694127 0.3508238
-## 3 North - South -0.633772 0.52622962 1.0000000</code></pre>
+<pre><code>##      Comparison          Z    P.unadj     P.adj
+## 1   Mid - North  1.8848121 0.05945522 0.1783656
+## 2   Mid - South  1.5706767 0.11625776 0.3487733
+## 3 North - South -0.3847357 0.70043328 1.0000000</code></pre>
 
 
 

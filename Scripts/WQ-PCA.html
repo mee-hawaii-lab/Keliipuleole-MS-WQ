@@ -368,7 +368,7 @@ library(dplyr)</code></pre>
 ##     intersect, setdiff, setequal, union</code></pre>
 <pre class="r"><code>library(vegan)</code></pre>
 <pre><code>## Loading required package: permute</code></pre>
-<pre class="r"><code>opaebins&lt;-read.csv(file=&quot;/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_02032022.csv&quot;)</code></pre>
+<pre class="r"><code>opaebins&lt;-read.csv(file=&quot;/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_corrected_abundance.csv&quot;)</code></pre>
 <pre class="r"><code>#normalize data for pca
 opae &lt;- opaebins %&gt;%
   mutate(across(where(is.numeric), log1p))</code></pre>
