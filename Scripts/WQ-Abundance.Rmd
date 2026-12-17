@@ -22,7 +22,7 @@ library(emmeans)        # emmeans()
 ```
 
 ```{r}
-opaebins<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_02032022.csv")
+opaebins<-read.csv(file="/Users/kekuiapoiulakeliipuleole/Desktop/Keliipuleole-MS-WQ-Public/Public Data/MAKdata_corrected_abundance.csv")
 ```
 
 ```{r}
