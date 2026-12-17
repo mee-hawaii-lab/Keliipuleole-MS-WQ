@@ -1,29 +1,23 @@
 # Keliipuleole-MS-WQ-Public
-Makalawena Water Quality Data Repository for Public Use
+Makalawena Opaeula WQ Data Repository for Public Use
 
 ### **"Folders"**
 >"**<ins>Files</ins>**"
 >>*"file descriptions"*
 
 ### **Public Data**
->**<ins>MAKdata_05122022.csv</ins>**
->>*data sheet used for PCA and pairwise tests*
->
->**<ins>MAKmid_02102022.csv</ins>**
->>*data sheet used for correlation plots*
->
->**<ins>MAKnorth_02032022.csv</ins>**
->>*data sheet used for correlation plots*
->
->**<ins>MAKsouth_20032022.csv</ins>**
->>*data sheet used for correlation plots*
+>**<ins>MAKdata_corrected_abundance.csv</ins>**
+>>*data sheet used for all analyses*
 
 ### **Scripts**
 >**<ins>WQ-Corrplots.html</ins>**
->>*html of correlation plot script*
+>>*html of correlation script*
 >
 >**<ins>WQ-Corrplots.Rmd</ins>**
 >>*correlation plot script*
+>
+>**<ins>Figure_Correlation_Corrected.png</ins>**
+>>*hi-res image of correlation plot*
 >
 >**<ins>WQ-PCA.html</ins>**
 >>*html of PCA script*
@@ -31,8 +25,20 @@ Makalawena Water Quality Data Repository for Public Use
 >**<ins>WQ-PCAs.Rmd</ins>**
 >>*PCA script*
 >
->**<ins>WQ-Pairwise Tests.Rmd</ins>**
->>*Pairwise Tests script*
+>**<ins>Figure4_PCA.png</ins>**
+>>*hi-res image of PCA plot*
 >
 >**<ins>WQ-Pairwise Tests.html</ins>**
 >>*html of Pairwise Tests script*
+>
+>**<ins>WQ-Pairwise Tests.Rmd</ins>**
+>>*Pairwise Tests script*
+>
+>**<ins>WQ-Abundance.html</ins>**
+>>*html of abundance related script*
+>
+>**<ins>WQ-Abundance.Rmd</ins>**
+>>*Abundance related script*
+>
+>**<ins>Figure3_abundance_by_period.png</ins>**
+>>*hi-res image of abundance plot*
