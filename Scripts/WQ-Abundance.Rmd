@@ -32,9 +32,9 @@ mutate(
 Sample_ID = fct_recode(Sample_ID, "Moʻo" = "Moo"), # add the ʻokina
 Sample_ID = fct_recode(Sample_ID, "Lukīkī" = "Lukiki"), # add the kahako
 Sample_ID = fct_reorder(Sample_ID, GEO), # north to south
-Period = recode(Period, "Dec 2020" = "Nov 2020"), # correct month
+#Period = recode(Period, "Dec 2020" = "Nov 2020"), # correct month
 Period = factor(Period,
-levels = c("Jul 2020", "Nov 2020", "Feb 2021", "May 2021")), # chronological
+levels = c("Jul 2020", "Dec 2020", "Feb 2021", "May 2021")), # chronological
 Site = factor(Site, levels = c("North", "Mid", "South"))
 ) %>%
 ggplot(aes(x = Sample_ID, y = opae_count + 1)) +
